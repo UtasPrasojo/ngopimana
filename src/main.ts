@@ -12,3 +12,5 @@ createApp(App).use(createPinia()).use(router).directive('reveal', reveal).mount(
 import './assets/matchmaking.css'
 
 import './assets/interactions.css'
+
+import './assets/submissions.css'

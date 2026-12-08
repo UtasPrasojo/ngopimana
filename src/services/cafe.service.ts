@@ -39,6 +39,8 @@ export async function ratingHistory(id: string, page = 1): Promise<HistoryPoint[
 }
 export function imageUrl(path: string | null) {
   if (!path) return '/cafe-placeholder.svg'
+  if (/^community\/[0-9a-f-]{36}$/.test(path))
+    return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/community-photo?id=${path.slice(10)}`
   if (path.startsWith('external/')) return cafePhoto(path)?.url ?? '/cafe-placeholder.svg'
   if (path.startsWith('demo/') || path.startsWith('illustrations/')) return '/cafe-placeholder.svg'
   return client().storage.from('cafe-images').getPublicUrl(path).data.publicUrl

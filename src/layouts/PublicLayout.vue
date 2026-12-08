@@ -31,7 +31,9 @@ import { demoMode } from '../lib/supabase'
     <RouterLink to="/" class="logo">ngopi <span class="brand-word">mana.</span></RouterLink
     ><span>Kopi boleh pahit. Cari tempatnya jangan rumit.</span>
     <div>
-      <RouterLink to="/about">Tentang & privasi</RouterLink
+      <RouterLink to="/suggest">Usulkan kedai</RouterLink
+      ><RouterLink to="/account">Akun saya</RouterLink
+      ><RouterLink to="/about">Tentang & privasi</RouterLink
       ><RouterLink to="/admin/login">Admin</RouterLink>
     </div>
     <small>Dibuat untuk Jogja. Dipertemukan oleh selera.</small

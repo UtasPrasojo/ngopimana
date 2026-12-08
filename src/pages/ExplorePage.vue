@@ -17,6 +17,9 @@ const { page, search, district, districts, data, busy, error, load } = useListin
     <p v-if="!busy && !error" class="muted small">
       {{ data.total }} kedai ditemukan · Peringkat memakai voting komunitas, bukan rating Google.
     </p>
+    <RouterLink to="/suggest" class="suggest-link"
+      >Kedai favoritmu belum ada? Usulkan kedai</RouterLink
+    >
     <ListingFilters
       v-model:search="search"
       v-model:district="district"

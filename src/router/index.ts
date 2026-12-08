@@ -12,6 +12,8 @@ export const router = createRouter({
         { path: 'leaderboard', component: () => import('../pages/LeaderboardPage.vue') },
         { path: 'explore', component: () => import('../pages/ExplorePage.vue') },
         { path: 'cafes/:slug', component: () => import('../pages/CafeDetailPage.vue') },
+        { path: 'account', component: () => import('../pages/AccountPage.vue') },
+        { path: 'suggest', component: () => import('../pages/SuggestPage.vue') },
         { path: 'about', component: () => import('../pages/AboutPage.vue') },
         { path: 'admin/login', component: () => import('../pages/admin/LoginPage.vue') },
         { path: ':pathMatch(.*)*', component: () => import('../pages/NotFoundPage.vue') },
@@ -23,6 +25,7 @@ export const router = createRouter({
       children: [
         { path: '', component: () => import('../pages/admin/DashboardPage.vue') },
         { path: 'cafes', component: () => import('../pages/admin/CafesPage.vue') },
+        { path: 'submissions', component: () => import('../pages/admin/SubmissionsPage.vue') },
       ],
     },
   ],

@@ -38,6 +38,69 @@ export type Database = {
         }
         Relationships: []
       }
+      cafe_submissions: {
+        Row: {
+          cafe_id: string | null
+          created_at: string
+          data: NonNullable<Json>
+          feedback: string
+          front_hash: string | null
+          front_path: string | null
+          id: string
+          interior_hash: string | null
+          interior_path: string | null
+          request_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cafe_id?: string | null
+          created_at?: string
+          data: NonNullable<Json>
+          feedback?: string
+          front_hash?: string | null
+          front_path?: string | null
+          id?: string
+          interior_hash?: string | null
+          interior_path?: string | null
+          request_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cafe_id?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          feedback?: string
+          front_hash?: string | null
+          front_path?: string | null
+          id?: string
+          interior_hash?: string | null
+          interior_path?: string | null
+          request_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'cafe_submissions_cafe_id_fkey'
+            columns: ['cafe_id']
+            isOneToOne: false
+            referencedRelation: 'coffee_shops'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       coffee_shops: {
         Row: {
           address: string | null
@@ -46,10 +109,13 @@ export type Database = {
           district: string | null
           elo_rating: number
           google_maps_url: string | null
+          google_place_key: string | null
           id: string
           image_path: string | null
           instagram_url: string | null
           is_active: boolean
+          latitude: number | null
+          longitude: number | null
           losses: number
           name: string
           opening_hours: string | null
@@ -66,10 +132,13 @@ export type Database = {
           district?: string | null
           elo_rating?: number
           google_maps_url?: string | null
+          google_place_key?: string | null
           id?: string
           image_path?: string | null
           instagram_url?: string | null
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           losses?: number
           name: string
           opening_hours?: string | null
@@ -85,10 +154,13 @@ export type Database = {
           district?: string | null
           elo_rating?: number
           google_maps_url?: string | null
+          google_place_key?: string | null
           id?: string
           image_path?: string | null
           instagram_url?: string | null
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           losses?: number
           name?: string
           opening_hours?: string | null
@@ -217,6 +289,41 @@ export type Database = {
           },
         ]
       }
+      submission_attempts: {
+        Row: {
+          created_at: string
+          request_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      submission_regions: {
+        Row: {
+          district: string
+          regency: string
+        }
+        ComputedFields: never
+        Insert: {
+          district: string
+          regency: string
+        }
+        Update: {
+          district?: string
+          regency?: string
+        }
+        Relationships: []
+      }
       votes: {
         Row: {
           created_at: string
@@ -279,6 +386,11 @@ export type Database = {
         Returns: Json
       }
       admin_save_cafe: { Args: { p_data: Json; p_id?: string }; Returns: string }
+      can_read_submission_photo: { Args: { p_path: string }; Returns: boolean }
+      finalize_submission: {
+        Args: { p_front_hash: string; p_interior_hash: string; p_request: string; p_user: string }
+        Returns: string
+      }
       get_cafe_detail: { Args: { p_slug: string }; Returns: Json }
       get_cafes: {
         Args: { p_district?: string; p_page?: number; p_search?: string }
@@ -293,6 +405,10 @@ export type Database = {
       get_rating_history: { Args: { p_cafe_id: string; p_page?: number }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       limit_action: { Args: { a: string; u: string }; Returns: undefined }
+      list_submissions: {
+        Args: { p_admin?: boolean; p_page?: number; p_status?: string }
+        Returns: Json
+      }
       lock_voter: { Args: Record<PropertyKey, never>; Returns: string }
       match_payload: {
         Args: {
@@ -303,8 +419,50 @@ export type Database = {
         }
         Returns: Json
       }
+      reserve_submission: {
+        Args: { p_data: Json; p_request: string; p_revision?: string; p_user: string }
+        Returns: {
+          cafe_id: string | null
+          created_at: string
+          data: NonNullable<Json>
+          feedback: string
+          front_hash: string | null
+          front_path: string | null
+          id: string
+          interior_hash: string | null
+          interior_path: string | null
+          request_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: '*'
+          to: 'cafe_submissions'
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      review_submission: {
+        Args: { p_action: string; p_feedback?: string; p_id: string; p_slug?: string }
+        Returns: string
+      }
       skip_match: { Args: { p_match_id: string }; Returns: undefined }
+      submission_duplicates: {
+        Args: {
+          p_district: string
+          p_latitude: number
+          p_longitude: number
+          p_maps_key?: string
+          p_name: string
+        }
+        Returns: Json
+      }
       submit_vote: { Args: { p_match_id: string; p_winner_id: string }; Returns: Json }
+      validate_submission: { Args: { p: Json }; Returns: undefined }
+      verified_submitter: { Args: { p_user: string }; Returns: boolean }
       vote_result: {
         Args: {
           v: Omit<

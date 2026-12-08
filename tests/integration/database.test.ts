@@ -41,8 +41,9 @@ describe.skipIf(!url)('PostgreSQL transactions, permissions and concurrency', ()
       .unsafe(`drop schema if exists public cascade; drop schema if exists auth cascade; drop schema if exists storage cascade; create schema public; create schema auth; create schema storage;
  do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
  do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
+ do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;
  grant usage on schema public,auth,storage to anon,authenticated;
- create table auth.users(id uuid primary key,is_anonymous boolean not null default true);
+ create table auth.users(id uuid primary key,is_anonymous boolean not null default true,email text default 'test@example.invalid',email_confirmed_at timestamptz default now());
  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text,name text);
@@ -249,7 +250,10 @@ describe.skipIf(!url)('PostgreSQL transactions, permissions and concurrency', ()
       u,
       'select public.get_cafes(2) as result',
     )
-    const last = await asUser<{ items: { id: string }[] }>(u, 'select public.get_cafes(5) as result')
+    const last = await asUser<{ items: { id: string }[] }>(
+      u,
+      'select public.get_cafes(5) as result',
+    )
     expect(last.items).toHaveLength(4)
     expect(first.total).toBe(52)
     expect(first.items).toHaveLength(12)
@@ -266,5 +270,159 @@ describe.skipIf(!url)('PostgreSQL transactions, permissions and concurrency', ()
     expect(result.items.map((c) => c.id)).toEqual([a, b])
     expect(result.items.map((c) => c.rank)).toEqual([1, 2])
     expect(result.items.every((c) => c.total_matches === 10)).toBe(true)
+  })
+  describe('community proposal security', () => {
+    const input = (key = 'cid:123') => ({
+      name: 'Test Community Cafe',
+      branch: '',
+      has_branches: false,
+      description: 'A real cafe with outdoor seating and comfortable indoor space for visitors.',
+      address: 'Jalan Contoh Nomor 12',
+      village: 'Caturtunggal',
+      district: 'Depok',
+      regency: 'Sleman',
+      latitude: -7.77,
+      longitude: 110.38,
+      maps_url: 'https://www.google.com/maps/place/?cid=123',
+      maps_key: key,
+      official_url: '',
+      relationship: 'visitor',
+      operating_status: 'open',
+      notes: '',
+      accuracy_consent: true,
+      photo_consent: true,
+      review_consent: true,
+    })
+    async function reserve(
+      key = 'cid:123',
+      actor = other,
+      request = crypto.randomUUID(),
+      revision: string | null = null,
+    ) {
+      const [row] =
+        await sql!`select (public.reserve_submission(${actor},${request},${sql!.json(input(key))},${revision})).*`
+      return row!
+    }
+    async function finalize(row: Record<string, unknown>) {
+      for (const slot of ['front', 'interior'])
+        await sql!`insert into storage.objects(bucket_id,name) values('cafe-submissions',${`${row.user_id}/${row.request_id}/${slot}.jpg`})`
+      await sql!`select public.finalize_submission(${row.user_id as string},${row.request_id as string},${'a'.repeat(64)},${'b'.repeat(64)})`
+    }
+    it('rejects anonymous/unverified accounts and client invocation of privileged reservations', async () => {
+      await expect(reserve('cid:123', u)).rejects.toThrow('terverifikasi')
+      await sql!`update auth.users set email_confirmed_at=null where id=${other}`
+      await expect(reserve()).rejects.toThrow('terverifikasi')
+      await expect(
+        asUser(
+          other,
+          `select public.reserve_submission('${other}','${crypto.randomUUID()}','{}',null)`,
+        ),
+      ).rejects.toThrow(/permission denied/)
+    })
+    it('validates region and requires all consents at the database boundary', async () => {
+      await expect(
+        sql!`select public.reserve_submission(${other},${crypto.randomUUID()},${sql!.json({ ...input(), district: 'Kretek', photo_consent: false })},null)`,
+      ).rejects.toThrow('Form tidak valid')
+      expect(await sql!`select * from public.cafe_submissions`).toHaveLength(0)
+    })
+    it('reserves idempotently and enforces two daily attempts under concurrency', async () => {
+      const request = crypto.randomUUID()
+      const results = await Promise.all([
+        reserve('cid:123', other, request),
+        reserve('cid:123', other, request),
+      ])
+      expect(results[0]!.id).toBe(results[1]!.id)
+      const more = await Promise.allSettled([reserve('cid:124'), reserve('cid:125')])
+      expect(more.filter((x) => x.status === 'fulfilled')).toHaveLength(1)
+      expect(await sql!`select * from public.submission_attempts`).toHaveLength(2)
+    })
+    it('keeps proposals and photos private while allowing owner and admin access', async () => {
+      const row = await reserve()
+      await finalize(row)
+      const mine = await asUser<{ items: unknown[] }>(
+        other,
+        'select public.list_submissions() as result',
+      )
+      expect(mine.items).toHaveLength(1)
+      expect(
+        (await asUser<{ items: unknown[] }>(u, 'select public.list_submissions() as result')).items,
+      ).toHaveLength(0)
+      await expect(asUser(other, 'select public.list_submissions(1,true)')).rejects.toThrow(
+        'Tidak diizinkan',
+      )
+      await expect(asUser(other, 'select * from public.cafe_submissions')).rejects.toThrow(
+        'permission denied',
+      )
+      expect(
+        await asUser(
+          other,
+          `select public.can_read_submission_photo('${row.user_id}/${row.request_id}/front.jpg') as result`,
+        ),
+      ).toBe(true)
+      expect(
+        await asUser(
+          u,
+          `select public.can_read_submission_photo('${row.user_id}/${row.request_id}/front.jpg') as result`,
+        ),
+      ).toBe(false)
+      expect(
+        (
+          await asUser<{ items: unknown[] }>(
+            admin,
+            'select public.list_submissions(1,true) as result',
+          )
+        ).items,
+      ).toHaveLength(1)
+    })
+    it('requires two stored distinct sanitized images before review', async () => {
+      const row = await reserve()
+      await expect(
+        sql!`select public.finalize_submission(${other},${row.request_id as string},${'a'.repeat(64)},${'b'.repeat(64)})`,
+      ).rejects.toThrow('foto tervalidasi')
+      await expect(
+        sql!`select public.finalize_submission(${other},${row.request_id as string},${'a'.repeat(64)},${'a'.repeat(64)})`,
+      ).rejects.toThrow('berbeda')
+    })
+    it('prevents duplicate pending place identities across accounts', async () => {
+      await reserve()
+      await expect(reserve('cid:123', admin)).rejects.toThrow('sedang ditinjau')
+    })
+    it('only admin can approve, and concurrent approvals publish one initial-rating cafe', async () => {
+      const row = await reserve()
+      await finalize(row)
+      const query = `select public.review_submission('${row.id}','approve','','test-community-cafe') as result`
+      await expect(asUser(other, query)).rejects.toThrow('Administrator required')
+      const result = await Promise.all([asUser(admin, query), asUser(admin, query)])
+      expect(result[0]).toBe(result[1])
+      const [cafe] = await sql!`select * from public.coffee_shops where slug='test-community-cafe'`
+      expect(Number(cafe!.elo_rating)).toBe(1400)
+      expect(cafe!.total_matches).toBe(0)
+      expect(cafe!.image_path).toBe(`community/${row.id}`)
+      expect(await sql!`select * from public.votes`).toHaveLength(0)
+    })
+    it('requires a reason and lets only the owner correct a returned proposal', async () => {
+      const row = await reserve()
+      await finalize(row)
+      await expect(
+        asUser(admin, `select public.review_submission('${row.id}','request_changes','short')`),
+      ).rejects.toThrow('10–2000')
+      await asUser(
+        admin,
+        `select public.review_submission('${row.id}','request_changes','Perbaiki foto depan kedai')`,
+      )
+      await expect(
+        reserve('cid:124', admin, crypto.randomUUID(), row.id as string),
+      ).rejects.toThrow('tidak dapat diperbaiki')
+      const corrected = await reserve('cid:123', other, crypto.randomUUID(), row.id as string)
+      expect(corrected.id).toBe(row.id)
+      expect(corrected.status).toBe('uploading')
+    })
+    it('caps pending proposals at five across days', async () => {
+      for (let i = 0; i < 5; i++) {
+        await reserve(`cid:${200 + i}`)
+        await sql!`update public.submission_attempts set created_at=now()-interval '2 days'`
+      }
+      await expect(reserve('cid:299')).rejects.toThrow('Maksimal 5')
+    })
   })
 })

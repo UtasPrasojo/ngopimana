@@ -258,3 +258,9 @@ IMPLEMENTATION.md
 Catalog expansion: 38 sourced venues were added to the original 12 on 3 December 2026. Selection reflects editorial coverage and public directories, not a verified Google top-rating list. Existing café records and Elo history are preserved by conflict-safe insertion. 50 venue-specific external photo references have been added; see docs/PHOTO_SOURCES.md for provenance and rights limitations.
 
 For an existing installation, verify the catalog count after a seed update. CLI 3.5.0 may only update the seed hash on `db push --include-seed`. To apply the reviewed idempotent catalog explicitly, run `npx supabase db query --remote --file supabase/seed.sql` and confirm the intended target, then `npm run backend:check`. This inserts missing slugs without overwriting existing venue data.
+
+## Community café proposals
+
+Users can propose a café at `/suggest` after verifying their email at `/account`. Proposals remain private until an administrator reviews them at `/admin/submissions`. Required evidence includes an identifiable Maps place, address, pin, two distinct sanitized photos and consent. Server-side limits allow two attempts per UTC day and five outstanding proposals. Users can correct proposals returned by an administrator. Approved cafés enter the existing matchmaking pool with 1,400 Points.
+
+See [community submission setup, privacy, tests and operational limits](docs/COMMUNITY_SUBMISSIONS.md). Turnstile configuration is mandatory before submissions open. Admin login remains `/admin/login`; no default password is distributed. Set your own password from `/account` after following the verification email.

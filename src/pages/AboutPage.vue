@@ -58,12 +58,26 @@ import { Heart } from 'lucide-vue-next'
       setelah 10 menit. Menghapus data browser dapat membuat akun baru, sehingga batas akun perlu
       didukung CAPTCHA dan pembatasan pendaftaran. Identitas pemilih tidak tersedia di API publik.
     </p>
+    <h2>Usulkan kedai, bantu teman ngopi.</h2>
+    <p>
+      Pengajuan kedai membutuhkan email terverifikasi, dua foto berizin, alamat, dan pin lokasi.
+      Email disimpan oleh Supabase Auth. Form, foto privat, dan catatan review dapat diakses
+      pengusul serta administrator. Setelah disetujui, informasi kedai dan foto tampak depan
+      dipublikasikan; email pengusul tidak ditampilkan. Metadata foto dibuang saat pemrosesan
+      server.
+    </p>
+    <p>
+      Peta pengajuan memuat tile OpenStreetMap; kami tidak meminta lokasi perangkat. CAPTCHA
+      memproses permintaan untuk keamanan. Maksimal dua percobaan pengajuan/perbaikan per hari UTC
+      dan lima usulan menunggu. Pemeriksaan otomatis tidak menggantikan verifikasi admin.
+    </p>
+    <RouterLink to="/suggest">Usulkan kedai favoritmu</RouterLink>
     <h2 id="mode-coba">Kenapa ada mode coba?</h2>
     <p>
       Mode coba memungkinkanmu menjelajahi kedai dan mencoba tombol hati tanpa mengirim voting
-      komunitas. Pilihan percobaan hanya berlaku selama halaman dibuka; tidak mengubah Points, jumlah
-      pertandingan, atau peringkat. Voting sungguhan membutuhkan layanan akun anonim dan database
-      yang sudah siap.
+      komunitas. Pilihan percobaan hanya berlaku selama halaman dibuka; tidak mengubah Points,
+      jumlah pertandingan, atau peringkat. Voting sungguhan membutuhkan layanan akun anonim dan
+      database yang sudah siap.
     </p>
     <RouterLink to="/" class="button"><Heart :size="17" /> Temukan jodoh ngopimu</RouterLink>
   </article>

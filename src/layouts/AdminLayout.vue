@@ -15,11 +15,12 @@ async function signout() {
 }
 </script>
 <template>
-  <header class="site-header">
+  <header class="site-header admin-header">
     <RouterLink class="logo" to="/">ngopi mana<span>.</span></RouterLink>
     <nav aria-label="Administration">
       <RouterLink to="/admin">Overview</RouterLink
       ><RouterLink to="/admin/cafes">Coffee shops</RouterLink
+      ><RouterLink to="/admin/submissions">Usulan kedai</RouterLink
       ><button class="text-button" @click="signout">Sign out</button>
     </nav>
   </header>

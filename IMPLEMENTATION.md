@@ -77,3 +77,24 @@ Plan: replace all product branding, introduce an Indonesian café-matchmaking vi
 This is editorial curation, not a Google highest-rating dataset. No Google ratings, reviews, hours or unlicensed venue photos were imported. Some addresses are street/locality-level where source detail conflicts.
 
 Expansion verification: 14 unit, 21 isolated PostgreSQL integration, 10 public browser and 8 mocked API browser tests passed (53 total). Typecheck, lint, catalog consistency and build passed. Local PostgreSQL initially failed to start on occupied port 5432; rerunning on dedicated 55432 passed. Hosted SQL and REST both returned 50 active cafés; the fingerprint of the original 12 complete records stayed `05ddc68a00a52d1b982d09efd09b68f4`. Live UI search and source-link checks passed. CLI db push updated the seed hash only; the reviewed idempotent SQL was then explicitly executed using db query.
+
+## Community submissions — 2026-12-08
+
+Plan: separate private proposals from the public catalog; verified email accounts submit two validated photos and a location; an administrator reviews each proposal before publication.
+
+- [x] Versioned schema, private storage, rate limits and moderation transactions
+- [x] Edge validation: CAPTCHA, Maps URL normalization, image decoding/metadata removal
+- [x] Verified-email account access, proposal form, own status and correction flow
+- [x] Administrator review, duplicate checks and controlled publication
+- [x] Database, validation and browser tests; generated database types
+- [x] Backend deployment and setup documentation; verify administrator availability
+
+Verification — community submissions:
+- 30 unit tests passed, including the production image sanitizer and safe Maps normalization.
+- 30 isolated PostgreSQL integration tests passed, including concurrent quota/approval, private access, duplicate and revision checks.
+- 10 submission UI tests, 16 public UI tests and 8 existing connected-client UI tests passed across desktop/mobile. Auth/Storage/Edge/CAPTCHA transports are mocked in UI suites.
+- Typecheck, lint, production build and Deno Edge Function typecheck passed. Existing ApexCharts chunk warning remains.
+- Migration 202612080001 and both Edge Functions deployed to the linked Supabase project.
+- Production read-only checks: configuration GET 200; unauthenticated submission POST 401; unpublished photo GET 404; anonymous table access 401.
+- Admin email link sent and designated permanent-account membership granted; email confirmation and personal password setup remain with the owner.
+- Manual prerequisite: Turnstile site key in frontend and matching TURNSTILE_SECRET_KEY in Edge Function secrets. Submission endpoint intentionally remains closed until configured. Frontend Netlify deployment is not performed.
