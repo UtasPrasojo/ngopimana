@@ -1,0 +1,55 @@
+{
+  "name": "ngopi-mana",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run tests/unit",
+    "test:db": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "db:types": "node scripts/generate-types.mjs",
+    "test:e2e:api": "playwright test --config playwright.api.config.ts",
+    "format": "prettier --write .",
+    "catalog:seed": "node scripts/generate-catalog-seed.mjs",
+    "catalog:check": "node scripts/generate-catalog-seed.mjs --check",
+    "backend:check": "node scripts/check-backend.mjs",
+    "photos:check": "node scripts/check-photos.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/knewave": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "apexcharts": "^8.10.0",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.1.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1",
+    "vue3-apexcharts": "^1.11.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "postgres": "^4.2.0",
+    "prettier": "^3.10.1",
+    "supabase": "^3.5.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.3.14"
+  }
+}

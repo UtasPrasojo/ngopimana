@@ -1,0 +1,14 @@
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import '@fontsource/inter/latin-400.css'
+import '@fontsource/knewave/latin-400.css'
+import '@fontsource/inter/latin-500.css'
+import '@fontsource/inter/latin-600.css'
+import './assets/main.css'
+import App from './App.vue'
+import { reveal } from './directives/reveal'
+import { router } from './router'
+createApp(App).use(createPinia()).use(router).directive('reveal', reveal).mount('#app')
+import './assets/matchmaking.css'
+
+import './assets/interactions.css'

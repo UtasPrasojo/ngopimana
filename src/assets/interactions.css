@@ -1,0 +1,681 @@
+/* Motion and responsive polish; retain the cream, berry and hand-lettered identity. */
+:root {
+  --motion-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+html {
+  scroll-padding-top: 100px;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #fff9f3;
+  height: 86px;
+}
+.site-header nav a {
+  transition:
+    background 0.2s,
+    color 0.2s;
+  min-height: 44px;
+}
+.site-header nav a:hover {
+  background: #f8e4eb;
+}
+.site-header .logo {
+  transition: transform 0.25s var(--motion-ease);
+}
+.site-header .logo:hover {
+  transform: rotate(-2deg);
+}
+.page-enter-active,
+.page-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s var(--motion-ease);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.matchmaking-hero {
+  padding: 12px 0 10px;
+}
+.matchmaking-hero h1 {
+  font-size: clamp(3rem, 6.5vw, 5.6rem);
+}
+.matchmaking-hero h1 em {
+  display: inline-block;
+  position: relative;
+}
+.matchmaking-hero h1 em::after {
+  content: '';
+  display: block;
+  height: 5px;
+  border-radius: 50%;
+  background: #e9bdc8;
+  transform: rotate(-2deg);
+  margin: 5px 12% 0;
+}
+.hero-pills {
+  margin-top: 18px;
+  gap: 20px;
+  font-size: 0.875rem;
+  color: #70594f;
+}
+.battle-meta {
+  font-size: 0.875rem;
+}
+.battle-meta span:last-child {
+  background: #f8e4eb;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.battle-grid {
+  align-items: stretch;
+}
+.battle-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  border-color: #dfccc2;
+  box-shadow: 0 5px 0 #eadbd2;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    opacity 0.25s;
+}
+.battle-photo {
+  height: clamp(230px, 27vw, 340px);
+  margin: 0;
+  flex-shrink: 0;
+}
+.battle-photo img,
+.cafe-card-photo img {
+  transition: transform 0.6s var(--motion-ease);
+}
+.card-bottom {
+  flex: 1;
+  padding: 24px;
+}
+.cafe-intro h2 {
+  margin-right: 0;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.card-address {
+  min-height: 0;
+}
+.profile-links {
+  margin-top: auto;
+  font-size: 0.875rem;
+}
+.profile-links a {
+  min-height: 44px;
+}
+.vote-button {
+  border-radius: 10px;
+  min-height: 50px;
+  font-size: 1rem;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.vote-button:active:enabled,
+.button:active:enabled {
+  transform: scale(0.97);
+}
+.vote-button:disabled {
+  cursor: default;
+}
+.vote-button svg {
+  transition: transform 0.25s var(--motion-ease);
+}
+.winner {
+  border-color: #ae304e;
+  box-shadow:
+    0 5px 0 #ae304e,
+    0 0 0 2px #ae304e;
+}
+.winner .vote-button:disabled {
+  opacity: 1;
+}
+.winner-badge {
+  animation: match-pop 0.4s var(--motion-ease);
+}
+.versus {
+  top: 25%;
+  pointer-events: none;
+  border: 1px solid #d8b8c4;
+}
+.battle-actions {
+  font-size: 0.875rem;
+}
+.battle-actions .skip-pair {
+  font-size: 0.875rem;
+  min-height: 46px;
+  border-radius: 10px;
+}
+.skip-pair svg {
+  transition: transform 0.3s;
+}
+.skip-pair:hover:enabled svg {
+  transform: rotate(15deg);
+}
+.discovery-strip {
+  border-bottom: 1px solid #dfccc2;
+  margin-top: 30px;
+}
+.discovery-strip h3 {
+  font-size: 1.25rem;
+}
+.discovery-strip p,
+.strip-link,
+.how-it-works {
+  font-size: 0.875rem;
+}
+.strip-link {
+  min-height: 44px;
+}
+.page > h1 {
+  max-width: 850px;
+  text-wrap: balance;
+}
+.filters {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.filters .search {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+  min-width: 0;
+}
+.filters .search:focus-within {
+  border-color: #ae304e;
+  box-shadow: 0 0 0 3px #ae304e15;
+}
+.filters input,
+.filters select {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.filter-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.cafe-card {
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s;
+}
+.cafe-card > div:last-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.cafe-card p {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.cafe-card .small {
+  font-size: 0.875rem;
+}
+.cafe-card h2 {
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.rating-chip {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #eedfe4;
+  font-size: 0.875rem;
+}
+.cafe-card-photo {
+  overflow: hidden;
+}
+.tabs {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tabs button {
+  min-height: 48px;
+  font-size: 0.875rem;
+}
+.ranking-table tbody tr {
+  transition: background 0.2s;
+}
+.ranking-table tbody tr:hover {
+  background: #f8e4eb;
+}
+.detail-cover {
+  max-height: 550px;
+}
+.detail-heading h1 {
+  overflow-wrap: anywhere;
+}
+.button,
+.pagination button {
+  min-height: 44px;
+}
+.pagination {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@keyframes match-pop {
+  from {
+    transform: scale(0.8) rotate(-6deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .battle-card:hover {
+    border-color: #b77b8c;
+    box-shadow: 0 6px 0 #e6c7d1;
+  }
+  .battle-card:hover .battle-photo img,
+  .cafe-card:hover .cafe-card-photo img {
+    transform: scale(1.035);
+  }
+  .vote-button:hover:enabled svg {
+    transform: scale(1.2) rotate(-8deg);
+  }
+  .cafe-card:hover {
+    box-shadow: 0 12px 26px #6a233714;
+  }
+}
+@media (max-width: 900px) and (min-width: 601px) {
+  .site-header {
+    padding: 0 20px;
+    gap: 10px;
+  }
+  .site-header .location {
+    display: none;
+  }
+  .site-header nav a {
+    padding: 10px;
+    font-size: 0.8125rem;
+  }
+  .site-header .logo {
+    font-size: 1.5rem;
+  }
+  .card-bottom {
+    padding: 18px;
+  }
+}
+@media (max-width: 600px) {
+  html {
+    scroll-padding-top: 80px;
+  }
+  .site-header {
+    height: 72px;
+    min-height: 72px;
+    padding: 12px 18px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    border-bottom-width: 1px;
+  }
+  .site-header .logo {
+    font-size: 1.5rem;
+  }
+  .site-header .location {
+    display: inline-flex;
+    font-size: 0.75rem;
+    padding: 0;
+    gap: 4px;
+  }
+  .site-header nav {
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: #fff9f3;
+    border-top: 1px solid #dfccc2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    box-shadow: 0 -4px 20px #34251e08;
+  }
+  .site-header nav a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-height: 54px;
+    padding: 6px 2px;
+    font-size: 0.75rem;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .site-header nav svg {
+    width: 19px;
+    height: 19px;
+  }
+  .site-header nav a.router-link-exact-active {
+    background: #f8e4eb;
+    box-shadow: none;
+  }
+  .site-footer {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .footer-heart {
+    bottom: 105px;
+  }
+  .toast-host {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    right: 12px;
+    max-width: calc(100vw - 24px);
+  }
+  .demo-banner,
+  .demo-banner span,
+  .demo-banner a {
+    font-size: 0.75rem;
+  }
+  .battle-page {
+    padding: 24px 12px;
+  }
+  .matchmaking-hero {
+    padding: 0;
+  }
+  .matchmaking-hero h1 {
+    font-size: clamp(2.5rem, 10vw, 3.5rem);
+    margin: 18px 0;
+  }
+  .matchmaking-hero > .eyebrow {
+    font-size: 0.75rem;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+  }
+  .hero-pills {
+    gap: 16px;
+    font-size: 0.75rem;
+    margin: 14px 0;
+  }
+  .battle-meta {
+    font-size: 0.75rem;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 12px;
+    align-items: center;
+  }
+  .battle-meta span {
+    flex: 1;
+  }
+  .battle-meta span:last-child {
+    flex: none;
+    padding: 7px;
+  }
+  .battle-meta svg {
+    display: none;
+  }
+  .battle-grid {
+    gap: 10px;
+  }
+  .battle-card {
+    border-radius: 12px;
+  }
+  .battle-photo {
+    height: clamp(160px, 48vw, 245px);
+  }
+  .card-number {
+    font-size: 0.75rem;
+    max-width: calc(100% - 12px);
+    left: 6px;
+    top: 8px;
+    padding: 5px 7px;
+  }
+  .card-number svg {
+    display: none;
+  }
+  .card-bottom {
+    padding: 13px 10px 10px;
+    gap: 8px;
+  }
+  .profile-label {
+    display: none;
+  }
+  .cafe-intro h2 {
+    font-size: clamp(1rem, 4.2vw, 1.3rem);
+    min-height: 0;
+    margin: 0 0 9px;
+  }
+  .card-address {
+    font-size: 0.75rem;
+    line-height: 1.55;
+    min-height: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-address svg {
+    display: none;
+  }
+  .profile-links {
+    gap: 0;
+    padding-top: 4px;
+    font-size: 0.75rem;
+  }
+  .profile-links a {
+    min-height: 44px;
+  }
+  .vote-button {
+    font-size: 0.8125rem;
+    padding: 10px 4px;
+    min-height: 46px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .versus {
+    top: 115px;
+    width: 30px;
+    height: 30px;
+  }
+  .versus svg {
+    width: 15px;
+  }
+  .battle-actions {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.875rem;
+    gap: 10px;
+  }
+  .battle-actions > span {
+    max-width: none;
+  }
+  .battle-actions .skip-pair {
+    font-size: 0.875rem;
+    padding: 11px 18px;
+  }
+  .discovery-strip {
+    margin-top: 24px;
+    padding: 22px 5px;
+  }
+  .discovery-strip h3 {
+    font-size: 1.15rem;
+    line-height: 1.4;
+  }
+  .discovery-strip p {
+    font-size: 0.875rem;
+    max-width: none;
+  }
+  .how-it-works {
+    font-size: 0.75rem;
+    gap: 12px;
+  }
+  .page {
+    padding: 30px 16px;
+  }
+  .page > h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+    line-height: 1.2;
+  }
+  .page > .hero-copy {
+    padding: 0;
+  }
+  .filters {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .filters .search {
+    flex-basis: 100%;
+  }
+  .filters label:not(.search) {
+    flex: 1;
+    min-width: 0;
+  }
+  .filters select {
+    width: 100%;
+  }
+  .cafe-grid {
+    gap: 20px;
+  }
+  .cafe-card > div.cafe-card-photo {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .tabs {
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .tabs span {
+    flex-basis: 100%;
+    padding-bottom: 10px;
+  }
+  .ranking-table {
+    overflow: visible;
+  }
+  .ranking-table table,
+  .ranking-table tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .ranking-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .ranking-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid #ead9e0;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .ranking-table td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    font-size: 0.875rem;
+  }
+  .ranking-table .rank {
+    grid-column: 1;
+    font-size: 1rem;
+  }
+  .ranking-table td:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #eedfe4;
+  }
+  .ranking-table .elo {
+    grid-column: 2 / -1;
+    grid-row: 1;
+    text-align: right;
+  }
+  .ranking-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: #70594f;
+    margin-bottom: 6px;
+  }
+  .ranking-table .elo::before {
+    display: inline;
+    margin-right: 6px;
+  }
+  .table-cafe {
+    gap: 12px;
+  }
+  .table-cafe img {
+    width: 64px;
+    height: 64px;
+  }
+  .table-cafe strong {
+    overflow-wrap: anywhere;
+  }
+  .detail-heading {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .detail-heading h1 {
+    max-width: 100%;
+  }
+  .detail-cover {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .stats {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Long venue names and statistic labels must wrap on compact ranking cards. */
+@media (max-width: 600px) {
+  .ranking-table tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ranking-table td {
+    white-space: normal;
+  }
+  .ranking-table .table-cafe > span {
+    min-width: 0;
+  }
+  .ranking-table .table-cafe strong {
+    display: block;
+  }
+  .ranking-table .table-cafe img {
+    flex-shrink: 0;
+  }
+  .ranking-table .elo {
+    grid-column: 2;
+  }
+  .ranking-table td[data-label]::before {
+    line-height: 1.5;
+  }
+}

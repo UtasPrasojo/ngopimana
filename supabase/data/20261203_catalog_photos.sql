@@ -1,0 +1,25 @@
+-- Updates only original catalog illustrations. Preserves admin uploads and all ratings.
+begin;
+update public.coffee_shops set image_path = 'external/hayati-specialty-coffee' where id = '71000000-0000-4000-8000-000000000001' and slug = 'hayati-specialty-coffee' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/blanco-coffee-and-books' where id = '71000000-0000-4000-8000-000000000003' and slug = 'blanco-coffee-and-books' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/simetri-coffee-roaster' where id = '71000000-0000-4000-8000-000000000004' and slug = 'simetri-coffee-roaster' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/epic-coffee-epilog-furniture' where id = '71000000-0000-4000-8000-000000000005' and slug = 'epic-coffee-epilog-furniture' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/silol-kopi-eatery' where id = '71000000-0000-4000-8000-000000000006' and slug = 'silol-kopi-eatery' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/lantai-bumi-coffee-space' where id = '71000000-0000-4000-8000-000000000007' and slug = 'lantai-bumi-coffee-space' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/ekologi-desk-coffee' where id = '71000000-0000-4000-8000-000000000008' and slug = 'ekologi-desk-coffee' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/couvee-seturan' where id = '71000000-0000-4000-8000-000000000009' and slug = 'couvee-seturan' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/couvee-kaliurang' where id = '71000000-0000-4000-8000-000000000010' and slug = 'couvee-kaliurang' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/couvee-ahmad-dahlan' where id = '71000000-0000-4000-8000-000000000011' and slug = 'couvee-ahmad-dahlan' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/bri-x-couvee' where id = '71000000-0000-4000-8000-000000000012' and slug = 'bri-x-couvee' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/tadasih' where id = '71000000-0000-4000-8000-000000000014' and slug = 'tadasih' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/tanamera-coffee-yogyakarta' where id = '71000000-0000-4000-8000-000000000016' and slug = 'tanamera-coffee-yogyakarta' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/tugu-lor' where id = '71000000-0000-4000-8000-000000000018' and slug = 'tugu-lor' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/warung-kopi-merapi' where id = '71000000-0000-4000-8000-000000000019' and slug = 'warung-kopi-merapi' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/warung-kopi-klotok' where id = '71000000-0000-4000-8000-000000000020' and slug = 'warung-kopi-klotok' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/roaster-and-bear' where id = '71000000-0000-4000-8000-000000000021' and slug = 'roaster-and-bear' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/legend-coffee' where id = '71000000-0000-4000-8000-000000000022' and slug = 'legend-coffee' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/loko-cafe-malioboro' where id = '71000000-0000-4000-8000-000000000023' and slug = 'loko-cafe-malioboro' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/kalluna' where id = '71000000-0000-4000-8000-000000000024' and slug = 'kalluna' and image_path = 'illustrations/interior-1';
+update public.coffee_shops set image_path = 'external/kebon-ndalem-coffee-eatery' where id = '71000000-0000-4000-8000-000000000025' and slug = 'kebon-ndalem-coffee-eatery' and image_path = 'illustrations/interior-2';
+update public.coffee_shops set image_path = 'external/carney-co' where id = '71000000-0000-4000-8000-000000000026' and slug = 'carney-co' and image_path = 'illustrations/interior-1';
+commit;
