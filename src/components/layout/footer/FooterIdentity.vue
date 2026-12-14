@@ -7,7 +7,7 @@ import { Heart } from 'lucide-vue-next'
     <nav class="footer-navigation" aria-label="Navigasi footer">
       <RouterLink to="/explore">Jelajah kedai</RouterLink>
       <RouterLink to="/leaderboard">Paling disukai</RouterLink>
-      <RouterLink to="/account">Akun saya</RouterLink>
+      <RouterLink to="/login">Akun saya</RouterLink>
       <RouterLink to="/about">Tentang & privasi</RouterLink>
     </nav>
     <p class="footer-signoff">

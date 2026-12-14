@@ -64,7 +64,7 @@ async function submit() {
       const role = await signInAccount(email.value.trim(), password.value, token.value)
       password.value = ''
       await router.replace(
-        role.admin ? '/admin' : route.query.next === 'suggest' ? '/suggest' : '/account',
+        role.admin ? '/admin' : route.query.next === 'suggest' ? '/suggest' : '/suggest',
       )
     }
   } catch (e) {
@@ -108,7 +108,10 @@ async function setPassword() {
 }
 </script>
 <template>
-  <section class="page submission-page login-page account-page">
+  <section
+    class="page submission-page login-page account-page"
+    :class="{ 'is-register': mode === 'register' }"
+  >
     <div class="eyebrow">TEMAN NGOPI, SATU TEMPAT</div>
     <h1>
       {{ verified ? 'Halo,' : mode === 'login' ? 'Ketemu' : 'Kenalan' }}
@@ -118,13 +121,12 @@ async function setPassword() {
       {{
         verified
           ? 'Kelola akun dan kenalkan kedai favoritmu.'
-          : 'Masuk untuk mengusulkan kedai dan melihat statusnya. Voting tetap bisa tanpa registrasi.'
+          : mode === 'register'
+            ? 'Daftar untuk ikut mengenalkan kedai favoritmu.'
+            : 'Masuk untuk melanjutkan ke kedai favoritmu.'
       }}
     </p>
-    <Notice
-      v-if="demoMode"
-      message="Akun memerlukan koneksi Supabase. Mode coba tidak membuat akun atau mengirim email."
-    />
+    <Notice v-if="demoMode" message="Mode coba: akun tidak dikirim." />
     <Notice :message="error" error />
     <p v-if="message" class="notice" role="status">{{ message }}</p>
     <p v-if="loading">Memeriksa akun…</p>
@@ -179,7 +181,9 @@ async function setPassword() {
             maxlength="254"
           />
         </div>
-        <label for="account-password">Password</label>
+        <label for="account-password"
+          >Password <small v-if="mode === 'register'">(min. 12 karakter)</small></label
+        >
         <div class="field-with-icon">
           <LockKeyhole :size="20" aria-hidden="true" /><input
             id="account-password"
@@ -199,8 +203,7 @@ async function setPassword() {
             <EyeOff v-if="showPassword" :size="20" /><Eye v-else :size="20" />
           </button>
         </div>
-        <template v-if="mode === 'register'"
-          ><p class="muted small">Minimal 12 karakter. Gunakan password unik.</p>
+        <template v-if="mode === 'register'">
           <label for="account-confirmation">Konfirmasi password</label
           ><input
             id="account-confirmation"
@@ -211,10 +214,7 @@ async function setPassword() {
             maxlength="128"
             required
           />
-          <p class="muted small">
-            Pendaftaran membutuhkan konfirmasi email. Akun baru dapat mengusulkan kedai setelah
-            email terverifikasi.
-          </p></template
+          <p class="muted small">Verifikasi email sebelum mengusulkan kedai.</p></template
         >
         <CaptchaGate ref="captcha" @verified="token = $event" />
         <button class="button" :disabled="busy || demoMode || (captchaRequired && !token)">

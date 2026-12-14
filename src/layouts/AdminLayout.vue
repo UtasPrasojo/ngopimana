@@ -8,7 +8,7 @@ const error = ref('')
 async function signout() {
   try {
     await logout()
-    await router.push('/admin/login')
+    await router.push('/login')
   } catch (e) {
     error.value = errorMessage(e)
   }

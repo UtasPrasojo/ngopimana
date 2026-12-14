@@ -15,6 +15,7 @@ async function transport(page: Page, options: { failVote?: boolean; failNext?: b
       aud: 'authenticated',
       role: 'authenticated',
       email: admin ? 'admin@example.com' : '',
+      email_confirmed_at: admin ? new Date().toISOString() : null,
       is_anonymous: !admin,
       app_metadata: { provider: admin ? 'email' : 'anonymous' },
       user_metadata: {},
@@ -153,7 +154,7 @@ test('administrator login, analytics, editing and validation', async ({ page }) 
   await page.goto('/admin/login')
   await page.getByLabel('Email').fill('admin@example.com')
   await page.getByLabel('Password', { exact: true }).fill('test-password')
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Masuk dengan email' }).click()
   await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByText('Total cafés')).toBeVisible()
   await expect(page.locator('.apexcharts-canvas')).toBeVisible()

@@ -86,8 +86,8 @@ test('real venue discovery filters and exposes sourced addresses', async ({ page
 })
 test('admin routes remain protected in preview', async ({ page }) => {
   await page.goto('/admin/cafes')
-  await expect(page).toHaveURL(/admin\/login/)
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled()
+  await expect(page).toHaveURL(/login/)
+  await expect(page.getByRole('button', { name: 'Masuk dengan email' })).toBeDisabled()
 })
 test('venue photos retain attribution and recover from a broken external source', async ({
   page,
@@ -153,9 +153,10 @@ test('reduced motion keeps content and voting usable without animations', async 
 
 test('floating navigation and password visibility remain accessible', async ({ page }) => {
   await page.goto('/admin/login')
-  const header = await page.locator('.site-header').boundingBox()
-  expect(header?.x).toBeGreaterThan(0)
-  expect(header?.y).toBeGreaterThan(0)
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.locator('.site-header')).toHaveCount(0)
+  await expect(page.locator('.site-footer')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Kembali', exact: true })).toBeVisible()
   const password = page.getByLabel('Password', { exact: true })
   await password.fill('visibility-check')
   await expect(password).toHaveAttribute('type', 'password')
@@ -191,4 +192,44 @@ test('scroll entrances settle into readable sections and respect changing motion
     .getByRole('link', { name: 'Jelajah kedai' })
     .click()
   await expect(page.locator('.cafe-card')).toHaveCount(12)
+})
+
+test('authentication back button returns to the previous app page or home', async ({ page }) => {
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Kembali', exact: true }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await page
+    .getByRole('navigation', { name: 'Navigasi utama' })
+    .getByRole('link', { name: 'Jelajah kedai' })
+    .click()
+  await expect(page.locator('.cafe-card')).toHaveCount(12)
+  await page.getByRole('link', { name: 'Akun saya', exact: true }).last().click()
+  await expect(page).toHaveURL(/\/login$/)
+  await page.getByRole('button', { name: 'Kembali', exact: true }).click()
+  await expect(page).toHaveURL(/\/explore$/)
+})
+
+test('login and registration fit compact viewports without page scrolling', async ({ page }) => {
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 390, height: 844 },
+    { width: 360, height: 640 },
+    { width: 320, height: 568 },
+  ]) {
+    await page.setViewportSize(size)
+    await page.goto('/login')
+    for (const mode of ['Masuk', 'Daftar']) {
+      await page.getByRole('button', { name: mode, exact: true }).click()
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1),
+        )
+        .toBe(true)
+      const submit = page.getByRole('button', {
+        name: mode === 'Masuk' ? 'Masuk dengan email' : 'Buat akun',
+        exact: true,
+      })
+      await expect(submit).toBeInViewport()
+    }
+  }
 })

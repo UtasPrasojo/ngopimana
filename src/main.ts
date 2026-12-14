@@ -30,3 +30,5 @@ import './assets/mobile-dock.css'
 import './assets/community-footer.css'
 
 import './assets/scroll-motion.css'
+
+import './assets/auth-layout.css'

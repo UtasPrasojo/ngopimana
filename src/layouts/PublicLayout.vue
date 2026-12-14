@@ -33,11 +33,11 @@ const { verified } = useVerifiedAccount()
         ><Compass :size="20" /><span class="desktop-nav-label">Jelajah kedai</span
         ><span class="mobile-nav-label">Jelajah</span></RouterLink
       >
-      <RouterLink to="/account" class="dock-account" aria-label="Akun saya"
+      <RouterLink to="/login" class="dock-account" aria-label="Akun saya"
         ><UserRound :size="20" /><span>Akun</span></RouterLink
       >
     </nav>
-    <RouterLink to="/account" class="header-suggest">{{
+    <RouterLink to="/login" class="header-suggest">{{
       verified ? 'Akun saya' : 'Masuk'
     }}</RouterLink><span class="location"><MapPin :size="15" /> Yogyakarta</span>
   </header>

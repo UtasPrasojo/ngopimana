@@ -3,7 +3,7 @@
 ## Route dan akses
 
 - `/suggest`: form, daftar usulan sendiri, status, dan perbaikan.
-- `/account`: masuk/daftar lewat tautan email dan mengatur password setelah verifikasi.
+- `/login`: masuk/daftar lewat tautan email dan mengatur password setelah verifikasi.
 - `/admin/login`: login email/password administrator.
 - `/admin/submissions`: antrean review administrator.
 - `/admin/cafes`: pengelolaan katalog yang telah dipublikasikan.
@@ -14,7 +14,7 @@ Tidak ada password default. Akun Supabase Auth permanen yang sudah terkonfirmasi
 
 1. Jalankan `npx supabase db push --remote` untuk migrasi `202612080001_submissions.sql`.
 2. Deploy `npx supabase functions deploy cafe-submissions --use-api` dan `npx supabase functions deploy community-photo --use-api`.
-3. Aktifkan Email provider, signup, dan konfirmasi email di Supabase Auth. Tambahkan URL frontend `/account` pada redirect allowlist. Local: `http://localhost:5173/account`; produksi: domain Netlify sebenarnya. Tautan masuk menggunakan template Magic Link standar.
+3. Aktifkan Email provider, signup, dan konfirmasi email di Supabase Auth. Tambahkan URL frontend `/login` pada redirect allowlist. Local: `http://localhost:5173/login`; produksi: domain Netlify sebenarnya. Tautan masuk menggunakan template Magic Link standar.
 4. Buat widget Cloudflare Turnstile untuk hostname frontend. Isi `VITE_TURNSTILE_SITE_KEY` di `.env.local` dan Netlify. Site key bersifat publik. Atur secret widget yang sama sebagai **Supabase Edge Function secret** `TURNSTILE_SECRET_KEY` melalui Dashboard → Edge Functions → Secrets. Jangan kirim secret lewat chat atau memasukkannya ke variabel VITE.
 5. Jika Supabase Auth CAPTCHA diaktifkan, gunakan pasangan Turnstile yang sama di pengaturan Auth. Token login dan pengajuan terpisah dan sekali pakai. Restart Vite/redeploy frontend setelah mengubah site key.
 6. Gunakan SMTP milik proyek untuk pengiriman email publik yang andal. Batas/provider email Supabase tetap berlaku. Pengiriman pengajuan sengaja gagal tertutup (503) bila secret CAPTCHA belum tersedia.
@@ -60,6 +60,8 @@ Tes DB hanya boleh menggunakan database lokal sekali pakai `ngopi_mana_test`; su
 
 ## Login bersama
 
-Tombol Masuk pada header dan Akun pada dock membuka `/account`. Halaman ini menyediakan login email/password dan registrasi (12–128 karakter serta konfirmasi password). Supabase mengirim konfirmasi email; akun baru tidak memperoleh peran admin. Setelah login sukses, `is_admin()` diperiksa dari database: admin diarahkan ke `/admin`, pengguna biasa ke `/suggest` jika datang dari ajakan usulan (`/account?next=suggest`), atau ke halaman akun. Redirect dibatasi tujuan tersebut, tanpa URL bebas dari klien. Akun yang sudah masuk mendapatkan tombol dashboard hanya jika RPC peran admin mengizinkan.
+Tombol Masuk pada header dan Akun pada dock membuka `/login`. Halaman ini menyediakan login email/password dan registrasi (12–128 karakter serta konfirmasi password). Supabase mengirim konfirmasi email; akun baru tidak memperoleh peran admin. Setelah login sukses, `is_admin()` diperiksa dari database: admin diarahkan ke `/admin`, pengguna biasa ke `/suggest` jika datang dari ajakan usulan (`/login?next=suggest`), atau ke halaman akun. Redirect dibatasi tujuan tersebut, tanpa URL bebas dari klien. Akun yang sudah masuk mendapatkan tombol dashboard hanya jika RPC peran admin mengizinkan.
 
 Route `/admin/login` tetap tersedia untuk kompatibilitas, tetapi tautannya tidak ditampilkan sebagai menu terpisah kepada publik. Semua route admin dan RPC masih memeriksa izin server. Form `/suggest` tetap membutuhkan akun permanen dengan email terkonfirmasi; login saja tanpa konfirmasi email tidak cukup. Pengaturan Turnstile pengajuan tetap wajib.
+
+Autentikasi memakai `AuthLayout.vue` tanpa navbar/footer publik, dengan `AuthVisual.vue` sebagai komponen gambar. `/account` dan `/admin/login` kini redirect ke `/login` sambil mempertahankan query/hash. Tautan email lama ke `/account` tetap kompatibel. Tombol kembali memanfaatkan riwayat route internal dengan fallback ke beranda. Foto visual memakai referensi katalog Hayati dan mencantumkan atribusi sumber; mobile hanya menampilkan form.

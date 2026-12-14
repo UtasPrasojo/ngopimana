@@ -5,6 +5,16 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
   routes: [
     {
+      path: '/login',
+      component: () => import('../layouts/AuthLayout.vue'),
+      children: [{ path: '', component: () => import('../pages/AccountPage.vue') }],
+    },
+    { path: '/account', redirect: (to) => ({ path: '/login', query: to.query, hash: to.hash }) },
+    {
+      path: '/admin/login',
+      redirect: (to) => ({ path: '/login', query: to.query, hash: to.hash }),
+    },
+    {
       path: '/',
       component: () => import('../layouts/PublicLayout.vue'),
       children: [
@@ -12,10 +22,8 @@ export const router = createRouter({
         { path: 'leaderboard', component: () => import('../pages/LeaderboardPage.vue') },
         { path: 'explore', component: () => import('../pages/ExplorePage.vue') },
         { path: 'cafes/:slug', component: () => import('../pages/CafeDetailPage.vue') },
-        { path: 'account', component: () => import('../pages/AccountPage.vue') },
         { path: 'suggest', component: () => import('../pages/SuggestPage.vue') },
         { path: 'about', component: () => import('../pages/AboutPage.vue') },
-        { path: 'admin/login', component: () => import('../pages/admin/LoginPage.vue') },
         { path: ':pathMatch(.*)*', component: () => import('../pages/NotFoundPage.vue') },
       ],
     },

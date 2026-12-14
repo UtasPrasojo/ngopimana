@@ -135,7 +135,7 @@ async function transport(
 test('anonymous visitors must verify email before proposing', async ({ page }) => {
   await transport(page, { anonymous: true })
   await page.goto('/suggest')
-  await expect(page).toHaveURL(/account\?next=suggest/)
+  await expect(page).toHaveURL(/login\?next=suggest/)
   await expect(page.getByRole('button', { name: 'Masuk dengan email' })).toBeVisible()
 })
 test('verified user submits required fields, photos and consents and sees pending status', async ({
@@ -205,12 +205,12 @@ test('admin checks evidence before approving and ordinary members cannot enter r
 test('non-admin verified member is redirected from moderation', async ({ page }) => {
   await transport(page)
   await page.goto('/admin/submissions')
-  await expect(page).toHaveURL(/admin\/login/)
+  await expect(page).toHaveURL(/login/)
 })
 
 test('email password login sends a member back to the proposal form', async ({ page }) => {
   await transport(page, { anonymous: true })
-  await page.goto('/account?next=suggest')
+  await page.goto('/login?next=suggest')
   await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
   await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
   await page.getByRole('button', { name: 'Masuk dengan email' }).click()
@@ -219,7 +219,7 @@ test('email password login sends a member back to the proposal form', async ({ p
 })
 test('shared login sends administrators to the protected dashboard', async ({ page }) => {
   await transport(page, { anonymous: true, admin: true })
-  await page.goto('/account')
+  await page.goto('/login')
   await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
   await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
   await page.getByRole('button', { name: 'Masuk dengan email' }).click()
@@ -229,7 +229,7 @@ test('registration checks matching passwords then requests email confirmation', 
   page,
 }) => {
   await transport(page, { anonymous: true })
-  await page.goto('/account')
+  await page.goto('/login')
   await page.getByRole('button', { name: 'Daftar', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
   await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')

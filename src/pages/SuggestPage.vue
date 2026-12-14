@@ -178,7 +178,7 @@ async function submit() {
       <p>
         Gunakan email milik Anda. Usulan dan catatan review hanya terlihat oleh Anda serta admin.
       </p>
-      <RouterLink to="/account?next=suggest" class="button">Masuk / daftar lewat email</RouterLink>
+      <RouterLink to="/login?next=suggest" class="button">Masuk / daftar lewat email</RouterLink>
       <p v-if="demoMode" class="muted">Mode coba tidak mengirim usulan.</p>
     </div>
     <template v-else>
