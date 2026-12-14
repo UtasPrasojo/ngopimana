@@ -1,6 +1,16 @@
 <script setup lang="ts">
+import Magnet from '../components/motion/Magnet.vue'
 import { computed, ref, onUnmounted } from 'vue'
-import { Heart, Check, MapPin, Shuffle, Coffee, ExternalLink } from 'lucide-vue-next'
+import {
+  Heart,
+  Check,
+  MapPin,
+  Shuffle,
+  Coffee,
+  ExternalLink,
+  Compass,
+  Trophy,
+} from 'lucide-vue-next'
 import { useBattle } from '../composables/useBattle'
 import CafeImage from '../components/common/CafeImage.vue'
 import Notice from '../components/common/Notice.vue'
@@ -52,19 +62,36 @@ const backendMissing = computed(() =>
 </script>
 <template>
   <section class="battle-page">
-    <div v-reveal class="matchmaking-hero">
-      <div class="eyebrow">JOGJA PUNYA BANYAK KEDAI. MULAI DARI DUA.</div>
-      <h1>Jodoh ngopimu,<br /><em>yang mana?</em></h1>
-      <p class="hero-copy">
-        Dua kedai, satu pilihan hati.<br class="mobile-break" />
-        Pilih yang paling bikin kamu ingin mampir.
-      </p>
-      <div class="hero-pills">
-        <span><Coffee :size="15" /> Temukan tempatmu</span
-        ><span><Heart :size="15" /> Ikuti seleramu</span>
+    <div v-reveal class="montsky-hero">
+      <div class="hero-editorial">
+        <div class="eyebrow">KEDAI LOKAL. SELERA PERSONAL.</div>
+        <h1>Jodoh ngopimu,<br /><em>yang mana?</em></h1>
+        <p class="hero-copy">
+          Dua kedai, satu pilihan hati.<br />Pilih tempat yang paling ingin kamu datangi.
+        </p>
+        <a href="#coffee-pair" class="hero-start">Mulai pilih kedai <Coffee :size="18" /></a>
+      </div>
+      <div class="montsky-stage">
+        <span class="montsky-greeting">Halo, teman ngopi!</span>
+        <Magnet
+          :padding="30"
+          :magnet-strength="12"
+          :max-offset="12"
+          :tilt="3"
+          wrapper-class-name="mascot-magnet"
+        >
+          <img
+            class="montsky-main"
+            :src="selected ? '/montsky/cheer.png' : '/montsky/wave.png'"
+            alt="MontSky, maskot Ngopi Mana, menyapa teman ngopi"
+            width="1115"
+            height="1600"
+          />
+        </Magnet>
+        <span class="montsky-caption">MontSky <small>teman cari tempat ngopi</small></span>
       </div>
     </div>
-    <div class="battle-meta">
+    <div id="coffee-pair" class="battle-meta">
       <span><MapPin :size="15" /> Pilihan kedai di Yogyakarta</span
       ><span
         ><Heart :size="15" /> {{ demoMode ? previewCount : store.sessionVotes }}
@@ -119,9 +146,9 @@ const backendMissing = computed(() =>
           >
         </div>
         <div class="card-bottom">
+          <span class="venue-seal" aria-hidden="true"><Coffee :size="18" /></span>
           <div class="cafe-intro">
-            <span class="profile-label">KENALAN DULU, YUK.</span
-            ><RouterLink :to="`/cafes/${cafe.slug}`"
+            <RouterLink :to="`/cafes/${cafe.slug}`"
               ><h2>{{ cafe.name }}</h2></RouterLink
             >
             <p class="card-address">
@@ -183,13 +210,20 @@ const backendMissing = computed(() =>
           : 'Pilihanmu sudah masuk. Pasangan kedai berikutnya sedang disiapkan…'
       }}
     </p>
-    <section v-reveal class="discovery-strip">
-      <div class="strip-icon"><Heart :size="25" /></div>
-      <div>
-        <h3>Siapa yang paling bikin jatuh hati?</h3>
-        <p>Lihat kedai favorit pilihan komunitas Ngopi Mana.</p>
-      </div>
-      <RouterLink to="/leaderboard" class="strip-link">Lihat yang paling disukai</RouterLink>
+    <section class="montsky-discovery">
+      <RouterLink v-reveal to="/explore" class="discovery-tile tile-cyan"
+        ><span class="tile-kicker">ADA TEMPAT UNTUK SETIAP SUASANA</span>
+        <h2>Belum kenal?<br />Jelajah dulu.</h2>
+        <p>Intip foto dan lokasi sebelum menentukan pilihan.</p>
+        <span class="tile-action">Jelajah kedai <Compass :size="19" /></span
+        ><img src="/montsky/think.png" alt="" loading="lazy" width="2298" height="3734"
+      /></RouterLink>
+      <RouterLink v-reveal="100" to="/leaderboard" class="discovery-tile tile-blue"
+        ><span class="tile-kicker">DARI PILIHAN TEMAN NGOPI</span>
+        <h2>Siapa yang paling<br />bikin jatuh hati?</h2>
+        <p>Kenali kedai favorit pilihan komunitas.</p>
+        <span class="tile-action">Lihat yang paling disukai <Trophy :size="19" /></span
+      ></RouterLink>
     </section>
     <div class="how-it-works">
       <span><Heart :size="14" /> Yang dicari jodoh tempat ngopi, bukan orang.</span

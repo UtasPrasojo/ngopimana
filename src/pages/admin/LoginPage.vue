@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Mail, LockKeyhole, Eye, EyeOff } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { login } from '../../services/auth.service'
 import { demoMode, captchaRequired } from '../../lib/supabase'
@@ -11,6 +12,7 @@ const email = ref(''),
   error = ref(''),
   busy = ref(false),
   token = ref('')
+const showPassword = ref(false)
 const router = useRouter()
 const captcha = ref<InstanceType<typeof CaptchaGate>>()
 async function submit() {
@@ -38,20 +40,38 @@ async function submit() {
       message="Admin sign-in requires a configured Supabase project. This preview is read-only."
     />
     <form @submit.prevent="submit">
-      <label
-        >Email<input
+      <label for="admin-email">Email</label>
+      <div class="field-with-icon">
+        <Mail :size="20" aria-hidden="true" /><input
+          id="admin-email"
           v-model="email"
           type="email"
           autocomplete="username"
+          placeholder="you@example.com"
           required
-          maxlength="254" /></label
-      ><label
-        >Password<input
+          maxlength="254"
+        />
+      </div>
+      <label for="admin-password">Password</label>
+      <div class="field-with-icon">
+        <LockKeyhole :size="20" aria-hidden="true" /><input
+          id="admin-password"
           v-model="password"
-          type="password"
+          :type="showPassword ? 'text' : 'password'"
           autocomplete="current-password"
-          required /></label
-      ><CaptchaGate ref="captcha" @verified="token = $event" /><Notice
+          placeholder="Masukkan password"
+          required
+        /><button
+          type="button"
+          class="password-toggle"
+          :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+          :aria-pressed="showPassword"
+          @click="showPassword = !showPassword"
+        >
+          <EyeOff v-if="showPassword" :size="20" /><Eye v-else :size="20" />
+        </button>
+      </div>
+      <CaptchaGate ref="captcha" @verified="token = $event" /><Notice
         :message="error"
         error
       /><button class="button" :disabled="busy || demoMode || (captchaRequired && !token)">

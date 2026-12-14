@@ -5,6 +5,8 @@ test('catalog preview supports honest personal choices and Maps links', async ({
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Jodoh ngopimu, yang mana?' })).toBeVisible()
   await expect(page.getByText('Pilihanmu belum masuk peringkat komunitas.')).toBeVisible()
+  await expect(page.locator('.montsky-main')).toBeVisible()
+  await expect(page.locator('.montsky-main')).toHaveAttribute('src', '/montsky/wave.png')
   const cards = page.locator('.battle-card')
   await expect(cards).toHaveCount(2)
   await expect
@@ -40,6 +42,7 @@ test('catalog preview supports honest personal choices and Maps links', async ({
   ).toBeVisible()
   await expect(page.getByText('1 pilihan coba sesi ini')).toBeVisible()
   await expect(page.locator('.winner')).toHaveCount(1)
+  await expect(page.locator('.montsky-main')).toHaveAttribute('src', '/montsky/cheer.png')
   await expect(page.getByRole('heading', { name: 'Blanco Coffee and Books' })).toBeVisible({
     timeout: 6000,
   })
@@ -146,4 +149,23 @@ test('reduced motion keeps content and voting usable without animations', async 
   await page.getByRole('button', { name: 'Coba pilih Hayati Specialty Coffee' }).click()
   await expect(page.locator('.winner')).toHaveCount(1)
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+})
+
+test('floating navigation and password visibility remain accessible', async ({ page }) => {
+  await page.goto('/admin/login')
+  const header = await page.locator('.site-header').boundingBox()
+  expect(header?.x).toBeGreaterThan(0)
+  expect(header?.y).toBeGreaterThan(0)
+  const password = page.getByLabel('Password', { exact: true })
+  await password.fill('visibility-check')
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Tampilkan password' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Sembunyikan password' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.screenshot({
+    path: `artifacts/floating-login-${test.info().project.name}.png`,
+    fullPage: true,
+    scale: 'css',
+  })
 })

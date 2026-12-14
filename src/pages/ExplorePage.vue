@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MapPin } from 'lucide-vue-next'
+import { MapPin, Coffee } from 'lucide-vue-next'
 import { useListing } from '../composables/useListing'
 import { listCafes } from '../services/cafe.service'
 import CafeImage from '../components/common/CafeImage.vue'
@@ -42,7 +42,8 @@ const { page, search, district, districts, data, busy, error, load } = useListin
             >Foto kedai belum tersedia</span
           >
         </div>
-        <div>
+        <div class="cafe-card-copy">
+          <span class="venue-seal" aria-hidden="true"><Coffee :size="18" /></span>
           <p class="muted small"><MapPin :size="13" /> {{ cafe.district }}</p>
           <h2>{{ cafe.name }}</h2>
           <p>{{ cafe.description }}</p>

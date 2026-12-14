@@ -1,0 +1,144 @@
+.mobile-montsky-brand,
+.mobile-nav-label,
+.site-header .public-navigation .dock-add,
+.site-header .public-navigation .dock-account {
+  display: none;
+}
+@media (max-width: 600px) {
+  .site-header:not(.admin-header) > .logo,
+  .site-header:not(.admin-header) > .header-suggest {
+    display: none;
+  }
+  .mobile-montsky-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #f1f0e0;
+    min-height: 48px;
+  }
+  .mobile-montsky-brand:hover {
+    color: #fff;
+  }
+  .mobile-montsky-brand img {
+    width: 40px;
+    height: 48px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .mobile-montsky-brand > span {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .mobile-montsky-brand small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 3px;
+    color: #b9d9e6;
+  }
+  .site-header .public-navigation {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 0;
+    left: 16px;
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 9px 10px;
+    border-radius: 999px;
+    background: #dce7ed;
+    border: 1px solid #f6fbff;
+    box-shadow:
+      0 8px 25px #17274724,
+      inset 0 1px 0 #fff;
+  }
+  .site-header .public-navigation a {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px 0;
+    gap: 5px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 999px;
+    color: #586d8c;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    background: transparent;
+    box-shadow: none;
+  }
+  .site-header .public-navigation a svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.65;
+  }
+  .site-header .public-navigation a.router-link-exact-active {
+    color: #304d8d;
+    background: transparent;
+    font-weight: 700;
+  }
+  .site-header .public-navigation a.router-link-exact-active svg {
+    fill: #304d8d18;
+    stroke-width: 2.3;
+  }
+  .site-header .public-navigation a:hover {
+    background: #ffffff55;
+    color: #172747;
+  }
+  .site-header .public-navigation .desktop-nav-label {
+    display: none;
+  }
+  .mobile-nav-label {
+    display: inline;
+  }
+  .site-header .public-navigation .dock-add {
+    display: flex;
+    justify-self: center;
+    width: 58px;
+    height: 58px;
+    min-height: 58px;
+    border-radius: 50%;
+    background: #304d8d;
+    color: #fff;
+    border: 1px solid #ffffff45;
+    box-shadow:
+      0 5px 10px #304d8d30,
+      inset 0 2px 4px #ffffff25;
+  }
+  .site-header .public-navigation .dock-add svg {
+    width: 30px;
+    height: 30px;
+    stroke-width: 1.5;
+  }
+  .site-header .public-navigation .dock-add:hover,
+  .site-header .public-navigation .dock-add.router-link-exact-active {
+    color: #fff;
+    background: #243f7c;
+  }
+  .site-header .public-navigation .dock-account {
+    display: flex;
+  }
+  .toast-host {
+    bottom: calc(105px + env(safe-area-inset-bottom));
+  }
+  .site-footer {
+    padding-bottom: calc(130px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 350px) {
+  .site-header .public-navigation {
+    left: 10px;
+    right: 10px;
+    padding: 8px;
+  }
+  .site-header .public-navigation a {
+    font-size: 0.6875rem;
+  }
+  .site-header .public-navigation .dock-add {
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+  }
+}

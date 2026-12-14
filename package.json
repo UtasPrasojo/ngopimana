@@ -25,8 +25,10 @@
     "test:e2e:submissions": "playwright test --config playwright.submissions.config.ts"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/knewave": "^5.3.0",
+    "@fontsource/quicksand": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "apexcharts": "^8.10.0",
     "leaflet": "^1.9.4",

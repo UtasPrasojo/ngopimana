@@ -1,0 +1,626 @@
+/* MontSky: a local coffee field guide in ivory, cyan and indigo. */
+:root {
+  --color-background: #f1f0e0;
+  --color-surface: #fff;
+  --color-primary: #304d8d;
+  --color-secondary: #4a8abb;
+  --color-cream: #172747;
+  color: #172747;
+  background: #f1f0e0;
+}
+body {
+  background: #f1f0e0;
+  color: #172747;
+}
+a:hover {
+  color: #304d8d;
+}
+h1,
+h2,
+h3,
+.cafe-card h2,
+.cafe-intro h2,
+.prose h2 {
+  color: #172747;
+}
+h1 em {
+  color: #304d8d;
+  font-style: normal;
+}
+.site-header {
+  max-width: none;
+  height: 88px;
+  padding: 0 max(28px, calc((100vw - 1240px) / 2));
+  border: 0;
+  background: #f1f0e0;
+  gap: 24px;
+}
+.logo,
+.site-footer .logo {
+  color: #172747;
+}
+.logo .brand-word,
+.logo .brand-dot {
+  color: #304d8d;
+}
+.site-header nav a {
+  color: #52637c;
+  border-radius: 14px;
+  gap: 8px;
+}
+.site-header nav a.router-link-exact-active {
+  color: #304d8d;
+  background: #fff;
+  box-shadow: none;
+}
+.site-header nav a:hover {
+  background: #e0e9eb;
+}
+.header-suggest {
+  margin-left: auto;
+  font-size: 0.875rem;
+  border: 1px solid #bac8d4;
+  padding: 12px 16px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.location {
+  color: #52637c;
+  font-size: 0.8125rem;
+}
+#main {
+  min-height: 65vh;
+}
+.battle-page {
+  max-width: 1240px;
+  padding: 24px 28px 36px;
+}
+.montsky-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  min-height: 370px;
+  background: #fff;
+  border-radius: 32px;
+  overflow: hidden;
+}
+.hero-editorial {
+  padding: 44px 48px;
+  align-self: center;
+}
+.eyebrow,
+.matchmaking-hero > .eyebrow {
+  color: #486881;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+.hero-editorial h1 {
+  font-size: clamp(2.8rem, 4.5vw, 4.3rem);
+  line-height: 1.18;
+  margin: 20px 0;
+}
+.hero-copy,
+.page > .hero-copy {
+  color: #52637c;
+  font-size: 1rem;
+}
+.hero-start {
+  display: inline-flex;
+  gap: 18px;
+  align-items: center;
+  color: #fff;
+  background: #304d8d;
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-top: 20px;
+  font-size: 0.9375rem;
+}
+.hero-start:hover {
+  color: #fff;
+  background: #253f78;
+}
+.montsky-stage {
+  position: relative;
+  background: #80d3e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+.montsky-stage::before {
+  content: '';
+  position: absolute;
+  width: 330px;
+  height: 330px;
+  border-radius: 50%;
+  background: #b4e6eb;
+  right: -70px;
+  bottom: -100px;
+}
+.mascot-magnet {
+  width: 220px;
+  margin-top: 12px;
+}
+.montsky-main {
+  width: 100%;
+  height: 300px;
+  object-fit: contain;
+}
+.montsky-greeting {
+  position: absolute;
+  top: 28px;
+  left: 24px;
+  background: #f1f0e0;
+  color: #172747;
+  border-radius: 18px 18px 18px 3px;
+  padding: 10px 15px;
+  font-size: 0.875rem;
+  transform: rotate(-5deg);
+}
+.montsky-caption {
+  position: absolute;
+  bottom: 22px;
+  right: 24px;
+  font-weight: 600;
+  color: #172747;
+  font-size: 0.875rem;
+}
+.montsky-caption small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+  margin-top: 4px;
+}
+.battle-meta {
+  border: 0;
+  padding-top: 0;
+  margin: 28px 0 16px;
+  color: #52637c;
+  scroll-margin-top: 110px;
+}
+.battle-meta span:last-child {
+  background: #deedf0;
+  color: #304d8d;
+}
+.battle-card {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+  background: #fff;
+}
+.battle-photo {
+  height: 290px;
+}
+.card-bottom {
+  padding: 24px;
+}
+.profile-label {
+  color: #52728b;
+  font-size: 0.6875rem;
+}
+.cafe-intro h2 {
+  font-size: 1.5rem;
+}
+.card-number {
+  color: #172747;
+  background: #f9fbf4;
+  border: 0;
+}
+.card-address,
+.cafe-card p,
+.cafe-card .small {
+  color: #52637c;
+}
+.profile-links {
+  color: #304d8d;
+  border-color: #e4ebef;
+}
+.vote-button,
+.button {
+  background: #304d8d;
+  border-color: #304d8d;
+  color: white;
+  border-radius: 12px;
+}
+.vote-button:hover:enabled,
+.button:hover {
+  background: #253f78;
+  border-color: #253f78;
+  color: white;
+}
+.versus {
+  background: #f1f0e0;
+  color: #304d8d;
+  border: 0;
+  box-shadow: 0 0 0 6px #f1f0e0;
+}
+.versus span {
+  background: #f1f0e0;
+  color: #52637c;
+}
+.winner {
+  box-shadow: 0 0 0 3px #304d8d;
+}
+.winner-badge {
+  background: #304d8d;
+}
+.result-message,
+.text-button,
+.suggest-link {
+  color: #304d8d;
+}
+.skip-pair {
+  border-color: #b8cad4;
+}
+.skip-pair:hover:enabled {
+  background: #deedf0;
+}
+.montsky-discovery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 36px 0 24px;
+}
+.discovery-tile {
+  position: relative;
+  display: block;
+  border-radius: 26px;
+  padding: 32px;
+  overflow: hidden;
+  min-height: 260px;
+}
+.tile-cyan {
+  background: #b9e6ec;
+}
+.tile-blue {
+  background: #304d8d;
+  color: #fff;
+}
+.tile-blue h2,
+.tile-blue:hover {
+  color: #fff;
+}
+.tile-kicker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+}
+.discovery-tile h2 {
+  margin: 18px 0 12px;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  max-width: 85%;
+}
+.discovery-tile p {
+  max-width: 75%;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.tile-action {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.discovery-tile img {
+  position: absolute;
+  width: 100px;
+  height: 170px;
+  object-fit: contain;
+  right: 10px;
+  bottom: -22px;
+  transform: rotate(-9deg);
+}
+.how-it-works,
+.how-it-works a {
+  color: #52637c;
+  border-color: #9bb4c7;
+}
+.page {
+  max-width: 1240px;
+}
+.page > h1 {
+  font-size: clamp(2.3rem, 4.3vw, 4rem);
+}
+.cafe-card {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: none;
+}
+.cafe-card:hover {
+  border-color: transparent;
+  box-shadow: 0 12px 30px #17274712;
+}
+.rating-chip,
+.elo,
+.podium .rank,
+.big-rating {
+  color: #304d8d;
+}
+.rating-chip {
+  border-color: #e4ebef;
+}
+.rating-chip span,
+.muted,
+.footnote,
+.photo-credit,
+.back-link,
+.prose p,
+.detail-columns p {
+  color: #52637c;
+}
+.filters .search,
+input,
+select,
+textarea {
+  border-color: #c8d6df;
+  color: #172747;
+  background: #fff;
+  border-radius: 12px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #6c7e92;
+}
+.filters .search:focus-within {
+  border-color: #4a8abb;
+  box-shadow: 0 0 0 3px #80d3e140;
+}
+.tabs,
+.stats,
+th,
+td {
+  border-color: #ccd9df;
+}
+.tabs button,
+th,
+.table-cafe small,
+.stats span {
+  color: #52637c;
+}
+.tabs .selected {
+  color: #304d8d;
+  border-color: #304d8d;
+}
+.ranking-table tbody tr:hover,
+.podium {
+  background: #dfedf1;
+}
+.empty {
+  background: #fff;
+  border: 0;
+  border-radius: 24px;
+  color: #52637c;
+}
+.empty h2 {
+  color: #172747;
+}
+.button.secondary {
+  color: #304d8d;
+  border-color: #b8cad4;
+  background: #fff;
+}
+.skeleton {
+  background: #dce5e6;
+}
+.demo-banner {
+  background: #dcebf0;
+  color: #304d8d;
+}
+.demo-banner span {
+  color: #52637c;
+}
+.notice {
+  background: #e3f1f4;
+  color: #243f68;
+  border-color: #a8ced9;
+}
+.notice-error {
+  background: #fff0e9;
+  color: #873d27;
+  border-color: #e3b39f;
+}
+.toast {
+  background: #fff;
+  border-color: #a8ced9;
+  color: #172747;
+}
+.toast button {
+  color: #304d8d;
+}
+.site-footer {
+  border-color: #cad6d9;
+  color: #52637c;
+}
+.site-footer small,
+.footer-heart {
+  color: #52637c;
+}
+.site-footer > div {
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.submission-panel,
+.proposal-card,
+.source-note,
+.editor {
+  border-color: #d8e2e7;
+  background: #fff;
+}
+.submission-page label,
+form label {
+  color: #344c68;
+}
+.submission-rules span,
+.proposal-status {
+  background: #deedf0;
+  color: #304d8d;
+}
+.submission-page .checkbox-label input {
+  accent-color: #304d8d;
+}
+.review-links,
+.inline-links {
+  color: #304d8d;
+}
+*:focus-visible {
+  outline-color: #304d8d;
+}
+@media (hover: hover) and (pointer: fine) {
+  .battle-card:hover {
+    border-color: transparent;
+    box-shadow: 0 10px 30px #17274712;
+  }
+  .discovery-tile:hover .tile-action {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+}
+@media (max-width: 1000px) {
+  .site-header {
+    padding: 0 24px;
+    gap: 14px;
+  }
+  .location {
+    display: none;
+  }
+  .hero-editorial {
+    padding: 32px;
+  }
+  .montsky-caption {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .site-header {
+    height: 72px;
+    min-height: 72px;
+    padding: 12px 18px;
+  }
+  .site-header .location {
+    display: none;
+  }
+  .header-suggest {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+  }
+  .site-header nav {
+    background: #f1f0e0;
+    border-color: #cad6d9;
+  }
+  .site-header nav a {
+    color: #52637c;
+  }
+  .site-header nav a.router-link-exact-active {
+    background: #d5e9ee;
+    color: #304d8d;
+  }
+  .battle-page {
+    padding: 12px 12px 26px;
+  }
+  .montsky-hero {
+    grid-template-columns: 1fr;
+    border-radius: 24px;
+  }
+  .hero-editorial {
+    padding: 26px 24px 22px;
+  }
+  .hero-editorial h1 {
+    font-size: 2.65rem;
+    margin: 15px 0;
+  }
+  .hero-copy {
+    padding: 0;
+  }
+  .hero-start {
+    margin-top: 14px;
+  }
+  .montsky-stage {
+    height: 170px;
+    justify-content: flex-end;
+    padding-right: 30px;
+  }
+  .mascot-magnet {
+    width: 120px;
+    margin: 0;
+  }
+  .montsky-main {
+    height: 170px;
+  }
+  .montsky-greeting {
+    top: 35px;
+    left: 22px;
+    font-size: 0.8125rem;
+  }
+  .montsky-caption {
+    display: block;
+    left: 24px;
+    bottom: 28px;
+    font-size: 0.8125rem;
+  }
+  .montsky-caption small {
+    display: none;
+  }
+  .battle-meta {
+    margin-top: 20px;
+  }
+  .battle-grid {
+    gap: 10px;
+  }
+  .battle-photo {
+    height: clamp(150px, 45vw, 230px);
+  }
+  .battle-card {
+    border-radius: 17px;
+  }
+  .card-bottom {
+    padding: 13px 10px;
+  }
+  .cafe-intro h2 {
+    font-size: 1.05rem;
+  }
+  .profile-links {
+    font-size: 0.75rem;
+  }
+  .vote-button {
+    font-size: 0.8125rem;
+  }
+  .versus {
+    background: #f1f0e0;
+    box-shadow: 0 0 0 4px #f1f0e0;
+  }
+  .montsky-discovery {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 26px;
+  }
+  .discovery-tile {
+    padding: 25px;
+    min-height: 245px;
+  }
+  .discovery-tile h2 {
+    font-size: 1.6rem;
+  }
+  .discovery-tile img {
+    right: 20px;
+    width: 110px;
+  }
+  .ranking-table tr {
+    border-color: #d8e2e7;
+  }
+  .ranking-table td[data-label]::before {
+    color: #52637c;
+  }
+  .site-footer {
+    padding-bottom: 110px;
+  }
+  .admin-header {
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot-magnet * {
+    transform: none !important;
+  }
+}

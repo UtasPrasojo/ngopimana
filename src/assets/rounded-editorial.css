@@ -1,0 +1,312 @@
+/* Soft, rounded lettering and photo frames based on the supplied visual references. */
+:root {
+  font-family: 'Quicksand', sans-serif;
+  --font-sans: 'Quicksand', sans-serif;
+  --font-heading: 'Fredoka', sans-serif;
+}
+body {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 500;
+}
+h1,
+h2,
+h3,
+.logo,
+.site-footer .logo,
+.cafe-intro h2,
+.cafe-card h2,
+.prose h2 {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+h1 em {
+  font-style: normal;
+}
+.hero-editorial h1 {
+  font-size: clamp(3rem, 4.7vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.hero-copy,
+.page > .hero-copy {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.logo {
+  font-size: 1.9rem;
+  letter-spacing: -0.04em;
+}
+.site-header .logo:hover {
+  transform: none;
+}
+.site-header nav a,
+.button,
+.vote-button,
+.hero-start {
+  font-weight: 600;
+}
+.eyebrow,
+.tile-kicker {
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.battle-grid {
+  gap: 34px;
+  padding-top: 10px;
+}
+.battle-card {
+  position: relative;
+  overflow: visible;
+  border: 6px solid #fff;
+  border-radius: 34px;
+  background: white;
+  box-shadow: none;
+}
+.battle-photo {
+  overflow: visible;
+  border-radius: 28px;
+  height: 310px;
+}
+.battle-photo img {
+  border-radius: 28px;
+  object-fit: cover;
+}
+.card-number {
+  left: 14px;
+  top: -18px;
+  transform: rotate(-5deg);
+  border-radius: 999px;
+  padding: 10px 16px;
+  box-shadow: 0 2px 0 #17274705;
+  background: #fff;
+  color: #172747;
+  font-weight: 600;
+}
+.winner-badge {
+  top: 16px;
+  right: -12px;
+  transform: rotate(5deg);
+}
+.card-bottom {
+  position: relative;
+  padding: 32px 22px 20px;
+  align-items: stretch;
+  text-align: center;
+  gap: 12px;
+}
+.venue-seal {
+  position: absolute;
+  top: -19px;
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+  border: 2px dashed #4a8abb;
+  outline: 5px solid #fff;
+  border-radius: 50%;
+  background: #f1f0e0;
+  color: #304d8d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.cafe-intro h2 {
+  font-size: 1.7rem;
+  line-height: 1.18;
+  margin: 0 0 12px;
+}
+.card-address {
+  justify-content: center;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.card-address svg {
+  flex-shrink: 0;
+}
+.profile-links {
+  border: 0;
+  padding-top: 4px;
+  justify-content: center;
+  gap: 24px;
+}
+.vote-button {
+  min-height: 50px;
+}
+.versus {
+  top: 145px;
+}
+.cafe-grid {
+  gap: 32px;
+  padding-top: 14px;
+}
+.cafe-card {
+  position: relative;
+  overflow: visible;
+  border: 6px solid #fff;
+  border-radius: 32px;
+}
+.cafe-card > div.cafe-card-photo {
+  height: 250px;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.cafe-card-photo img {
+  border-radius: 26px;
+}
+.cafe-card > div.cafe-card-copy {
+  position: relative;
+  text-align: center;
+  padding: 32px 18px 20px;
+}
+.cafe-card-copy .small {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.cafe-card h2 {
+  font-size: 1.55rem;
+  line-height: 1.2;
+  margin: 6px 0 12px;
+}
+.cafe-card p {
+  line-height: 1.6;
+  font-size: 0.9375rem;
+}
+.cafe-card-copy > p:not(.small) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rating-chip {
+  border: 0;
+  padding-top: 16px;
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+.rating-chip span {
+  font-weight: 500;
+  display: block;
+  margin-top: 5px;
+}
+.discovery-tile h2 {
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+.discovery-tile p {
+  font-size: 1rem;
+}
+.big-rating,
+.stats strong,
+.elo {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+}
+@media (hover: hover) and (pointer: fine) {
+  .battle-card:hover {
+    box-shadow: none;
+  }
+  .battle-card:hover .battle-photo img {
+    transform: none;
+  }
+  .cafe-card:hover {
+    box-shadow: 0 12px 28px #1727470a;
+  }
+}
+@media (max-width: 600px) {
+  .site-header .logo {
+    font-size: 1.5rem;
+  }
+  .header-suggest {
+    font-weight: 600;
+  }
+  .hero-editorial {
+    padding: 28px 22px;
+  }
+  .hero-editorial h1 {
+    font-size: 2.7rem;
+    line-height: 1.08;
+  }
+  .hero-copy {
+    font-size: 1rem;
+  }
+  .battle-grid {
+    gap: 12px;
+    padding-top: 8px;
+  }
+  .battle-card {
+    border-width: 4px;
+    border-radius: 25px;
+  }
+  .battle-photo {
+    height: clamp(155px, 44vw, 220px);
+    border-radius: 21px;
+  }
+  .battle-photo img {
+    border-radius: 21px;
+  }
+  .card-number {
+    font-size: 0.75rem;
+    padding: 7px 10px;
+    top: -13px;
+    left: 4px;
+  }
+  .card-bottom {
+    padding: 28px 8px 10px;
+    gap: 6px;
+  }
+  .cafe-intro h2 {
+    font-size: 1.15rem;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .card-address {
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .profile-links {
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+  .profile-links a {
+    min-height: 44px;
+  }
+  .vote-button {
+    font-size: 0.8125rem;
+  }
+  .venue-seal {
+    width: 32px;
+    height: 32px;
+    top: -16px;
+    left: calc(50% - 16px);
+    outline-width: 4px;
+  }
+  .versus {
+    top: 100px;
+  }
+  .winner-badge {
+    top: 35px;
+    right: -6px;
+  }
+  .cafe-grid {
+    gap: 28px;
+  }
+  .cafe-card {
+    border-radius: 30px;
+  }
+  .cafe-card > div.cafe-card-photo {
+    height: auto;
+    aspect-ratio: 4/3;
+  }
+  .cafe-card h2 {
+    font-size: 1.6rem;
+  }
+  .cafe-card > div.cafe-card-copy {
+    padding: 30px 20px 20px;
+  }
+}
