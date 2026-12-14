@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useScrollDepth } from '../composables/useScrollDepth'
+import ScrollEntrance from '../components/motion/ScrollEntrance.vue'
 import Magnet from '../components/motion/Magnet.vue'
 import { computed, ref, onUnmounted } from 'vue'
 import {
@@ -20,6 +22,8 @@ import { safeUrl } from '../utils/validators'
 import { demoMode, captchaRequired } from '../lib/supabase'
 import { useNotifications } from '../stores/notifications.store'
 const { match, result, busy, error, ready, store, load, vote, skip } = useBattle()
+const mascotDepth = ref<HTMLElement>()
+useScrollDepth(mascotDepth)
 const captcha = ref<InstanceType<typeof CaptchaGate>>()
 const previewPick = ref(''),
   previewCount = ref(0)
@@ -81,6 +85,7 @@ const backendMissing = computed(() =>
           wrapper-class-name="mascot-magnet"
         >
           <img
+            ref="mascotDepth"
             class="montsky-main"
             :src="selected ? '/montsky/cheer.png' : '/montsky/wave.png'"
             alt="MontSky, maskot Ngopi Mana, menyapa teman ngopi"
@@ -211,19 +216,27 @@ const backendMissing = computed(() =>
       }}
     </p>
     <section class="montsky-discovery">
-      <RouterLink v-reveal to="/explore" class="discovery-tile tile-cyan"
-        ><span class="tile-kicker">ADA TEMPAT UNTUK SETIAP SUASANA</span>
-        <h2>Belum kenal?<br />Jelajah dulu.</h2>
-        <p>Intip foto dan lokasi sebelum menentukan pilihan.</p>
-        <span class="tile-action">Jelajah kedai <Compass :size="19" /></span
-        ><img src="/montsky/think.png" alt="" loading="lazy" width="2298" height="3734"
-      /></RouterLink>
-      <RouterLink v-reveal="100" to="/leaderboard" class="discovery-tile tile-blue"
-        ><span class="tile-kicker">DARI PILIHAN TEMAN NGOPI</span>
-        <h2>Siapa yang paling<br />bikin jatuh hati?</h2>
-        <p>Kenali kedai favorit pilihan komunitas.</p>
-        <span class="tile-action">Lihat yang paling disukai <Trophy :size="19" /></span
-      ></RouterLink>
+      <ScrollEntrance
+        ><RouterLink to="/explore" class="discovery-tile tile-cyan"
+          ><span class="tile-kicker">ADA TEMPAT UNTUK SETIAP SUASANA</span>
+          <h2>Belum kenal?<br />Jelajah dulu.</h2>
+          <p>Intip foto dan lokasi sebelum menentukan pilihan.</p>
+          <span class="tile-action">Jelajah kedai <Compass :size="19" /></span
+          ><img
+            src="/montsky/think.png"
+            alt=""
+            loading="lazy"
+            width="2298"
+            height="3734" /></RouterLink
+      ></ScrollEntrance>
+      <ScrollEntrance :delay="0.1"
+        ><RouterLink to="/leaderboard" class="discovery-tile tile-blue"
+          ><span class="tile-kicker">DARI PILIHAN TEMAN NGOPI</span>
+          <h2>Siapa yang paling<br />bikin jatuh hati?</h2>
+          <p>Kenali kedai favorit pilihan komunitas.</p>
+          <span class="tile-action"
+            >Lihat yang paling disukai <Trophy :size="19" /></span></RouterLink
+      ></ScrollEntrance>
     </section>
     <div class="how-it-works">
       <span><Heart :size="14" /> Yang dicari jodoh tempat ngopi, bukan orang.</span

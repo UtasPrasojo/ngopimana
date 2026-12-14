@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { Heart, MapPin, Coffee, Trophy, Compass, Plus, UserRound } from 'lucide-vue-next'
+import PublicFooter from '../components/layout/footer/PublicFooter.vue'
+import { useVerifiedAccount } from '../composables/useVerifiedAccount'
 import { demoMode } from '../lib/supabase'
+const { verified } = useVerifiedAccount()
 </script>
 <template>
   <a class="skip-link" href="#main">Langsung ke konten</a>
@@ -34,8 +37,9 @@ import { demoMode } from '../lib/supabase'
         ><UserRound :size="20" /><span>Akun</span></RouterLink
       >
     </nav>
-    <RouterLink to="/suggest" class="header-suggest">Usulkan kedai</RouterLink
-    ><span class="location"><MapPin :size="15" /> Yogyakarta</span>
+    <RouterLink to="/account" class="header-suggest">{{
+      verified ? 'Akun saya' : 'Masuk'
+    }}</RouterLink><span class="location"><MapPin :size="15" /> Yogyakarta</span>
   </header>
   <div v-if="demoMode" class="demo-banner">
     MODE COBA <span>Pilihanmu belum masuk peringkat komunitas.</span
@@ -48,16 +52,5 @@ import { demoMode } from '../lib/supabase'
       </Transition>
     </RouterView>
   </main>
-  <footer class="site-footer">
-    <RouterLink to="/" class="logo">ngopi <span class="brand-word">mana.</span></RouterLink
-    ><span>Kopi boleh pahit. Cari tempatnya jangan rumit.</span>
-    <div>
-      <RouterLink to="/suggest">Usulkan kedai</RouterLink
-      ><RouterLink to="/account">Akun saya</RouterLink
-      ><RouterLink to="/about">Tentang & privasi</RouterLink
-      ><RouterLink to="/admin/login">Admin</RouterLink>
-    </div>
-    <small>Dibuat untuk Jogja. Dipertemukan oleh selera.</small
-    ><Heart class="footer-heart" :size="18" />
-  </footer>
+  <PublicFooter />
 </template>

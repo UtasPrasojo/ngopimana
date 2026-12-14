@@ -1,0 +1,18 @@
+.scroll-entrance {
+  min-width: 0;
+}
+.montsky-discovery > .scroll-entrance {
+  display: flex;
+}
+.montsky-discovery > .scroll-entrance > .discovery-tile {
+  width: 100%;
+}
+.community-footer > .scroll-entrance {
+  width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-entrance {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

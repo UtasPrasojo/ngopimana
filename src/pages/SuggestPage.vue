@@ -160,7 +160,7 @@ async function submit() {
 }
 </script>
 <template>
-  <section class="page submission-page">
+  <section class="page submission-page suggest-page">
     <div class="eyebrow">KEDAI FAVORITMU BELUM ADA?</div>
     <h1>Kenalkan <em>jodoh kopimu.</em></h1>
     <p class="hero-copy">
@@ -178,7 +178,7 @@ async function submit() {
       <p>
         Gunakan email milik Anda. Usulan dan catatan review hanya terlihat oleh Anda serta admin.
       </p>
-      <RouterLink to="/account" class="button">Masuk / daftar lewat email</RouterLink>
+      <RouterLink to="/account?next=suggest" class="button">Masuk / daftar lewat email</RouterLink>
       <p v-if="demoMode" class="muted">Mode coba tidak mengirim usulan.</p>
     </div>
     <template v-else>

@@ -182,3 +182,26 @@
     white-space: normal;
   }
 }
+
+/* Stronger field boundaries on the community proposal form. */
+.suggest-page #proposal-form {
+  border-color: #91a7bb;
+}
+.suggest-page #proposal-form input:not([type='checkbox']):not([type='radio']),
+.suggest-page #proposal-form select,
+.suggest-page #proposal-form textarea {
+  border: 1px solid #71879f;
+  box-shadow: none;
+}
+.suggest-page #proposal-form input:not([type='checkbox']):not([type='radio']):hover,
+.suggest-page #proposal-form select:hover,
+.suggest-page #proposal-form textarea:hover {
+  border-color: #4c6684;
+}
+.suggest-page #proposal-form input:focus-visible,
+.suggest-page #proposal-form select:focus-visible,
+.suggest-page #proposal-form textarea:focus-visible {
+  border-color: #304d8d !important;
+  outline: 2px solid #304d8d;
+  outline-offset: 2px;
+}

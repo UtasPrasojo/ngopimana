@@ -364,3 +364,28 @@ input[type='checkbox'] {
   background: #304d8d;
   color: #fff;
 }
+.account-tabs {
+  display: flex;
+  padding: 5px;
+  background: #d6e4eb;
+  border-radius: 999px;
+  margin-top: 24px;
+}
+.account-tabs button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #344c68;
+  cursor: pointer;
+  font-weight: 600;
+}
+.account-tabs button[aria-pressed='true'] {
+  background: #fff;
+  color: #304d8d;
+  box-shadow: 0 2px 6px #1727470a;
+}
+.account-page form {
+  margin-bottom: 24px;
+}

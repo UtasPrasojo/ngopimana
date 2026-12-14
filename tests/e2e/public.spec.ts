@@ -169,3 +169,26 @@ test('floating navigation and password visibility remain accessible', async ({ p
     scale: 'css',
   })
 })
+
+test('scroll entrances settle into readable sections and respect changing motion preferences', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const section = page.locator('.montsky-discovery .scroll-entrance').first()
+  await section.scrollIntoViewIfNeeded()
+  await expect.poll(() => section.evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(1)
+  await expect(section.getByRole('link')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(() => section.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
+  const footer = page.locator('.footer-invitation')
+  await footer.scrollIntoViewIfNeeded()
+  await expect(footer.getByRole('link', { name: 'Usulkan kedai' })).toBeVisible()
+  await footer.getByRole('link', { name: 'Usulkan kedai' }).focus()
+  await expect(footer).toBeVisible()
+  await expect(footer.getByRole('link', { name: 'Usulkan kedai' })).toBeVisible()
+  await page
+    .getByRole('navigation', { name: 'Navigasi utama' })
+    .getByRole('link', { name: 'Jelajah kedai' })
+    .click()
+  await expect(page.locator('.cafe-card')).toHaveCount(12)
+})

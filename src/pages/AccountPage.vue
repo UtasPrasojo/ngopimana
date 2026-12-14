@@ -1,25 +1,72 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { Mail, LockKeyhole, Eye, EyeOff } from 'lucide-vue-next'
 import { client, demoMode, captchaRequired } from '../lib/supabase'
+import { signInAccount, registerAccount, isAdmin } from '../services/auth.service'
 import { useVerifiedAccount } from '../composables/useVerifiedAccount'
 import { errorMessage } from '../utils/formatters'
 import Notice from '../components/common/Notice.vue'
 import CaptchaGate from '../components/common/CaptchaGate.vue'
 const { user, verified, loading } = useVerifiedAccount()
-const email = ref(''),
-  token = ref(''),
+const router = useRouter(),
+  route = useRoute()
+const mode = ref<'login' | 'register'>('login'),
+  email = ref(''),
   password = ref(''),
+  confirmation = ref('')
+const token = ref(''),
   busy = ref(false),
   message = ref(''),
-  error = ref('')
+  error = ref(''),
+  showPassword = ref(false),
+  admin = ref(false)
 const captcha = ref<InstanceType<typeof CaptchaGate>>()
-async function run(action: () => Promise<void>) {
+let roleVersion = 0
+watch(
+  verified,
+  async (value) => {
+    const version = ++roleVersion
+    admin.value = false
+    if (value) {
+      try {
+        const result = await isAdmin()
+        if (version === roleVersion) admin.value = result
+      } catch {
+        /* Server guards still enforce authorization. */
+      }
+    }
+  },
+  { immediate: true },
+)
+function switchMode(value: 'login' | 'register') {
+  mode.value = value
+  password.value = ''
+  confirmation.value = ''
+  error.value = ''
+  message.value = ''
+  captcha.value?.reset()
+}
+async function submit() {
   if (busy.value) return
   busy.value = true
   error.value = ''
   message.value = ''
   try {
-    await action()
+    if (mode.value === 'register') {
+      if (password.value !== confirmation.value) throw new Error('Konfirmasi password belum sama.')
+      await registerAccount(email.value.trim(), password.value, token.value)
+      message.value =
+        'Periksa email Anda untuk konfirmasi pendaftaran, lalu masuk dengan email dan password. Jika email sudah terdaftar, gunakan akun yang sudah ada.'
+      password.value = ''
+      confirmation.value = ''
+    } else {
+      const role = await signInAccount(email.value.trim(), password.value, token.value)
+      password.value = ''
+      await router.replace(
+        role.admin ? '/admin' : route.query.next === 'suggest' ? '/suggest' : '/account',
+      )
+    }
   } catch (e) {
     error.value = errorMessage(e)
   } finally {
@@ -27,94 +74,153 @@ async function run(action: () => Promise<void>) {
     captcha.value?.reset()
   }
 }
-function sendLink() {
-  void run(async () => {
-    const { error } = await client().auth.signInWithOtp({
-      email: email.value,
-      options: {
-        emailRedirectTo: `${window.location.origin}/account`,
-        captchaToken: token.value,
-        shouldCreateUser: true,
-      },
-    })
-    if (error) throw error
-    message.value =
-      'Periksa email Anda dan buka tautan masuk. Tautan juga memverifikasi email; cek folder Spam jika belum terlihat.'
-  })
-}
-function setPassword() {
-  void run(async () => {
-    if (password.value.length < 12) throw new Error('Gunakan password minimal 12 karakter.')
-    const { error } = await client().auth.updateUser({ password: password.value })
-    if (error) throw error
+async function signout() {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    const { error: failure } = await client().auth.signOut()
+    if (failure) throw failure
+    admin.value = false
     password.value = ''
-    message.value =
-      'Password berhasil disimpan. Jika akun Anda admin, gunakan email dan password ini di /admin/login.'
-  })
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    busy.value = false
+  }
 }
-function signout() {
-  void run(async () => {
-    const { error } = await client().auth.signOut()
-    if (error) throw error
-  })
+async function setPassword() {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  message.value = ''
+  try {
+    if (password.value.length < 12) throw new Error('Gunakan password minimal 12 karakter.')
+    const { error: failure } = await client().auth.updateUser({ password: password.value })
+    if (failure) throw failure
+    password.value = ''
+    message.value = 'Password berhasil disimpan.'
+  } catch (e) {
+    error.value = errorMessage(e)
+  } finally {
+    busy.value = false
+  }
 }
 </script>
 <template>
-  <section class="page submission-page">
-    <div class="eyebrow">KONTRIBUSI DARI TEMAN NGOPI</div>
-    <h1>Kenalan lewat <em>email.</em></h1>
-    <p>
-      Masuk dengan tautan email untuk mengusulkan kedai dan mengikuti statusnya. Voting tetap bisa
-      dilakukan tanpa registrasi.
+  <section class="page submission-page login-page account-page">
+    <div class="eyebrow">TEMAN NGOPI, SATU TEMPAT</div>
+    <h1>
+      {{ verified ? 'Halo,' : mode === 'login' ? 'Ketemu' : 'Kenalan' }}
+      <em>{{ verified ? 'teman ngopi.' : mode === 'login' ? 'lagi.' : 'dulu, yuk.' }}</em>
+    </h1>
+    <p class="hero-copy">
+      {{
+        verified
+          ? 'Kelola akun dan kenalkan kedai favoritmu.'
+          : 'Masuk untuk mengusulkan kedai dan melihat statusnya. Voting tetap bisa tanpa registrasi.'
+      }}
     </p>
     <Notice
       v-if="demoMode"
-      message="Akun dan pengajuan memerlukan koneksi Supabase. Mode coba tidak mengirim email."
+      message="Akun memerlukan koneksi Supabase. Mode coba tidak membuat akun atau mengirim email."
     />
     <Notice :message="error" error />
     <p v-if="message" class="notice" role="status">{{ message }}</p>
     <p v-if="loading">Memeriksa akun…</p>
     <template v-else-if="verified">
       <p>
-        Email terverifikasi: <strong>{{ user?.email }}</strong>
+        Masuk sebagai <strong>{{ user?.email }}</strong>
       </p>
-      <RouterLink to="/suggest" class="button">Usulkan kedai</RouterLink>
-      <form class="submission-panel" @submit.prevent="setPassword">
-        <h2>Atur password</h2>
-        <p>
-          Untuk akses dengan password, termasuk login admin jika Anda diberi peran administrator.
-        </p>
-        <label
-          >Password baru<input
+      <RouterLink v-if="admin" to="/admin" class="button">Buka dashboard</RouterLink>
+      <RouterLink v-else to="/suggest" class="button">Usulkan kedai</RouterLink>
+      <form @submit.prevent="setPassword">
+        <label for="new-account-password">Password baru</label
+        ><input
+          id="new-account-password"
+          v-model="password"
+          type="password"
+          minlength="12"
+          maxlength="128"
+          autocomplete="new-password"
+          required
+        /><button class="button secondary" :disabled="busy">Simpan password</button>
+      </form>
+      <button class="text-button" :disabled="busy" @click="signout">Keluar akun</button>
+    </template>
+    <template v-else>
+      <div class="account-tabs" aria-label="Akses akun">
+        <button
+          type="button"
+          :aria-pressed="mode === 'login'"
+          :disabled="busy"
+          @click="switchMode('login')"
+        >
+          Masuk</button
+        ><button
+          type="button"
+          :aria-pressed="mode === 'register'"
+          :disabled="busy"
+          @click="switchMode('register')"
+        >
+          Daftar
+        </button>
+      </div>
+      <form @submit.prevent="submit">
+        <label for="account-email">Email</label>
+        <div class="field-with-icon">
+          <Mail :size="20" aria-hidden="true" /><input
+            id="account-email"
+            v-model="email"
+            type="email"
+            autocomplete="username"
+            placeholder="kamu@example.com"
+            required
+            maxlength="254"
+          />
+        </div>
+        <label for="account-password">Password</label>
+        <div class="field-with-icon">
+          <LockKeyhole :size="20" aria-hidden="true" /><input
+            id="account-password"
             v-model="password"
+            :type="showPassword ? 'text' : 'password'"
+            :autocomplete="mode === 'login' ? 'current-password' : 'new-password'"
+            :minlength="mode === 'register' ? 12 : 1"
+            maxlength="128"
+            required
+          /><button
+            type="button"
+            class="password-toggle"
+            :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'"
+            :aria-pressed="showPassword"
+            @click="showPassword = !showPassword"
+          >
+            <EyeOff v-if="showPassword" :size="20" /><Eye v-else :size="20" />
+          </button>
+        </div>
+        <template v-if="mode === 'register'"
+          ><p class="muted small">Minimal 12 karakter. Gunakan password unik.</p>
+          <label for="account-confirmation">Konfirmasi password</label
+          ><input
+            id="account-confirmation"
+            v-model="confirmation"
             type="password"
             autocomplete="new-password"
             minlength="12"
             maxlength="128"
             required
-        /></label>
-        <button class="button" :disabled="busy">Simpan password</button>
+          />
+          <p class="muted small">
+            Pendaftaran membutuhkan konfirmasi email. Akun baru dapat mengusulkan kedai setelah
+            email terverifikasi.
+          </p></template
+        >
+        <CaptchaGate ref="captcha" @verified="token = $event" />
+        <button class="button" :disabled="busy || demoMode || (captchaRequired && !token)">
+          {{ busy ? 'Memproses…' : mode === 'login' ? 'Masuk dengan email' : 'Buat akun' }}
+        </button>
       </form>
-      <RouterLink to="/admin/login">Buka login admin</RouterLink> ·
-      <button class="text-button" :disabled="busy" @click="signout">Keluar akun</button>
     </template>
-    <form v-else class="submission-panel" @submit.prevent="sendLink">
-      <label
-        >Email Anda<input
-          v-model="email"
-          type="email"
-          autocomplete="email"
-          required
-          maxlength="254"
-      /></label>
-      <CaptchaGate ref="captcha" @verified="token = $event" />
-      <button class="button" :disabled="busy || demoMode || (captchaRequired && !token)">
-        {{ busy ? 'Mengirim…' : 'Kirim tautan masuk' }}
-      </button>
-      <p class="muted">
-        Tautan berlaku sekali pakai. Menggunakan email terverifikasi tidak otomatis memberi akses
-        admin.
-      </p>
-    </form>
   </section>
 </template>

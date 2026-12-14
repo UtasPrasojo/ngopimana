@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { adminGuard } from './guards'
+import { adminGuard, submissionGuard } from './guards'
 export const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: () => ({ top: 0 }),
@@ -31,6 +31,7 @@ export const router = createRouter({
   ],
 })
 router.beforeEach(async (to) => {
+  if (to.path === '/suggest') return submissionGuard()
   if (to.path.startsWith('/admin') && to.path != '/admin/login') return adminGuard()
 })
 router.afterEach((to) => {

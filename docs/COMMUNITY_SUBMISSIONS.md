@@ -57,3 +57,9 @@ npm run build
 ```
 
 Tes DB hanya boleh menggunakan database lokal sekali pakai `ngopi_mana_test`; suite mereset skema di sana. Tes UI memakai transport Auth/Storage/Edge/CAPTCHA tiruan, sedangkan validator gambar dan SQL produksi diuji langsung. Pengiriman CAPTCHA/email nyata memerlukan konfigurasi operator dan tidak dipalsukan sebagai tes produksi berhasil.
+
+## Login bersama
+
+Tombol Masuk pada header dan Akun pada dock membuka `/account`. Halaman ini menyediakan login email/password dan registrasi (12–128 karakter serta konfirmasi password). Supabase mengirim konfirmasi email; akun baru tidak memperoleh peran admin. Setelah login sukses, `is_admin()` diperiksa dari database: admin diarahkan ke `/admin`, pengguna biasa ke `/suggest` jika datang dari ajakan usulan (`/account?next=suggest`), atau ke halaman akun. Redirect dibatasi tujuan tersebut, tanpa URL bebas dari klien. Akun yang sudah masuk mendapatkan tombol dashboard hanya jika RPC peran admin mengizinkan.
+
+Route `/admin/login` tetap tersedia untuk kompatibilitas, tetapi tautannya tidak ditampilkan sebagai menu terpisah kepada publik. Semua route admin dan RPC masih memeriksa izin server. Form `/suggest` tetap membutuhkan akun permanen dengan email terkonfirmasi; login saja tanpa konfirmasi email tidak cukup. Pengaturan Turnstile pengajuan tetap wajib.

@@ -36,7 +36,8 @@ onMounted(() => {
   if (!element.value) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   map = createMap(element.value, {
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
+    touchZoom: true,
     zoomAnimation: !reduced,
     fadeAnimation: !reduced,
   }).setView([-7.7956, 110.3695], 12)
@@ -58,8 +59,9 @@ onUnmounted(() => map?.remove())
 <template>
   <div ref="element" class="location-picker" role="region" aria-label="Peta pin lokasi kedai"></div>
   <p class="muted small">
-    Klik peta untuk memasang pin. Alternatif keyboard: isi koordinat di bawah. Peta menghubungi
-    OpenStreetMap; lokasi perangkat Anda tidak dilacak.
+    Scroll mouse atau cubit dengan dua jari untuk zoom peta. Klik peta untuk memasang pin.
+    Alternatif keyboard: isi koordinat di bawah. Peta menghubungi OpenStreetMap; lokasi perangkat
+    Anda tidak dilacak.
   </p>
   <div class="submission-fields">
     <label

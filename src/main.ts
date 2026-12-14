@@ -26,3 +26,7 @@ import './assets/floating-controls.css'
 import './assets/rounded-editorial.css'
 
 import './assets/mobile-dock.css'
+
+import './assets/community-footer.css'
+
+import './assets/scroll-motion.css'

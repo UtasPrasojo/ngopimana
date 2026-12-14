@@ -82,7 +82,28 @@ async function transport(
       url = new URL(req.url())
     let response: unknown = {}
     if (url.pathname.includes('/auth/v1/user')) response = user
+    else if (url.pathname.includes('/auth/v1/token'))
+      response = {
+        access_token,
+        refresh_token: 'test',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at,
+        user,
+      }
+    else if (url.pathname.includes('/auth/v1/signup'))
+      response = { user: { ...user, email_confirmed_at: null }, session: null }
     else if (url.pathname.endsWith('is_admin')) response = !!options.admin
+    else if (url.pathname.endsWith('admin_analytics'))
+      response = {
+        total_cafes: 0,
+        active_cafes: 0,
+        total_votes: 0,
+        completed_matches: 0,
+        voting_accounts: 0,
+        activity: [],
+        recent: [],
+      }
     else if (url.pathname.endsWith('list_submissions'))
       response = { items: present ? [proposal()] : [], total: present ? 1 : 0 }
     else if (url.pathname.endsWith('submission_duplicates')) response = []
@@ -114,9 +135,8 @@ async function transport(
 test('anonymous visitors must verify email before proposing', async ({ page }) => {
   await transport(page, { anonymous: true })
   await page.goto('/suggest')
-  await expect(page.getByRole('heading', { name: 'Masuk dulu untuk mengusulkan.' })).toBeVisible()
-  await page.getByRole('link', { name: 'Masuk / daftar lewat email' }).click()
-  await expect(page.getByRole('button', { name: 'Kirim tautan masuk' })).toBeVisible()
+  await expect(page).toHaveURL(/account\?next=suggest/)
+  await expect(page.getByRole('button', { name: 'Masuk dengan email' })).toBeVisible()
 })
 test('verified user submits required fields, photos and consents and sees pending status', async ({
   page,
@@ -186,4 +206,39 @@ test('non-admin verified member is redirected from moderation', async ({ page })
   await transport(page)
   await page.goto('/admin/submissions')
   await expect(page).toHaveURL(/admin\/login/)
+})
+
+test('email password login sends a member back to the proposal form', async ({ page }) => {
+  await transport(page, { anonymous: true })
+  await page.goto('/account?next=suggest')
+  await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
+  await page.getByRole('button', { name: 'Masuk dengan email' }).click()
+  await expect(page).toHaveURL(/\/suggest$/)
+  await expect(page.getByLabel('Nama kedai *', { exact: true })).toBeVisible()
+})
+test('shared login sends administrators to the protected dashboard', async ({ page }) => {
+  await transport(page, { anonymous: true, admin: true })
+  await page.goto('/account')
+  await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
+  await page.getByRole('button', { name: 'Masuk dengan email' }).click()
+  await expect(page).toHaveURL(/\/admin$/)
+})
+test('registration checks matching passwords then requests email confirmation', async ({
+  page,
+}) => {
+  await transport(page, { anonymous: true })
+  await page.goto('/account')
+  await page.getByRole('button', { name: 'Daftar', exact: true }).click()
+  await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
+  await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
+  await page.getByLabel('Konfirmasi password').fill('DifferentPassword12!')
+  await page.getByRole('button', { name: 'Buat akun' }).click()
+  await expect(page.getByText('Konfirmasi password belum sama.')).toBeVisible()
+  await page.getByLabel('Konfirmasi password').fill('ExamplePassword12!')
+  await page.getByRole('button', { name: 'Buat akun' }).click()
+  await expect(
+    page.getByText('Periksa email Anda untuk konfirmasi pendaftaran,', { exact: false }),
+  ).toBeVisible()
 })
