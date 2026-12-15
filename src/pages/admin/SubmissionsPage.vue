@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick } from 'vue'
 import {
   proposals,
   proposalPhotos,
   reviewProposal,
   duplicates,
 } from '../../services/submission.service'
-import {
-  statusLabel,
-  type Proposal,
-  type ProposalPage,
-  type DuplicateCafe,
-} from '../../types/submission.types'
-import { safeUrl } from '../../utils/validators'
+import { type Proposal, type ProposalPage, type DuplicateCafe } from '../../types/submission.types'
+import { statusLabel } from '../../types/submission.types'
+import { Inbox, ShieldCheck, RefreshCw } from 'lucide-vue-next'
+import AdminPageHeading from '../../components/admin/common/AdminPageHeading.vue'
+import ProposalQueue from '../../components/admin/submissions/ProposalQueue.vue'
+import ProposalReview from '../../components/admin/submissions/ProposalReview.vue'
 import { errorMessage } from '../../utils/formatters'
 import Notice from '../../components/common/Notice.vue'
-import Pagination from '../../components/common/Pagination.vue'
+
 const data = ref<ProposalPage>({ items: [], total: 0 }),
   page = ref(1),
   status = ref('pending')
@@ -30,20 +29,40 @@ const busy = ref(false),
 const checkedLocation = ref(false),
   checkedPhotos = ref(false),
   checkedDuplicate = ref(false)
-let selectionVersion = 0
+const loading = ref(false),
+  loadingPhotos = ref(false)
+const reviewPanel = ref<InstanceType<typeof ProposalReview>>()
+let selectionVersion = 0,
+  listVersion = 0
+function closeReview() {
+  selectionVersion++
+  selected.value = undefined
+  loadingPhotos.value = false
+}
+function changeStatus() {
+  closeReview()
+  void load(1)
+}
 async function load(next = page.value) {
   page.value = next
+  const version = ++listVersion
+  loading.value = true
   error.value = ''
   try {
-    data.value = await proposals(page.value, true, status.value)
+    const result = await proposals(page.value, true, status.value)
+    if (version === listVersion) data.value = result
   } catch (e) {
-    error.value = errorMessage(e)
+    if (version === listVersion) error.value = errorMessage(e)
+  } finally {
+    if (version === listVersion) loading.value = false
   }
 }
 onMounted(() => load())
 async function select(s: Proposal) {
   const version = ++selectionVersion
   selected.value = s
+  loadingPhotos.value = true
+  void nextTick(() => reviewPanel.value?.focus())
   photos.value = []
   similar.value = []
   feedback.value = ''
@@ -65,6 +84,8 @@ async function select(s: Proposal) {
     similar.value = candidates
   } catch (e) {
     if (version === selectionVersion) error.value = errorMessage(e)
+  } finally {
+    if (version === selectionVersion) loadingPhotos.value = false
   }
 }
 async function review(action: string) {
@@ -96,145 +117,82 @@ async function review(action: string) {
 }
 </script>
 <template>
-  <section class="submission-page">
-    <div class="eyebrow">KURASI KOMUNITAS</div>
-    <h1>Review <em>usulan kedai.</em></h1>
-    <p>
-      Periksa kecocokan cabang, alamat, pin DIY, dan foto sebelum menyetujui. Klaim pengguna bukan
-      bukti otomatis.
-    </p>
-    <Notice :message="error" error />
-    <p v-if="message" class="notice" role="status">{{ message }}</p>
-    <label
-      >Status<select v-model="status" @change="load(1)">
-        <option value="">Semua status</option>
-        <option v-for="(label, key) in statusLabel" :key="key" :value="key">{{ label }}</option>
-      </select></label
+  <section class="admin-management admin-submissions-page">
+    <AdminPageHeading
+      eyebrow="KURASI KOMUNITAS"
+      title="Dari teman"
+      accent="ngopi."
+      description="Periksa usulan komunitas sebelum kedai masuk ke pilihan publik."
+      ><button class="admin-secondary-button" :disabled="loading || busy" @click="load()">
+        <RefreshCw :size="15" />Perbarui
+      </button></AdminPageHeading
     >
-    <p v-if="!data.items.length" class="empty">Tidak ada usulan untuk status ini.</p>
-    <div class="review-layout">
-      <div>
-        <article v-for="s in data.items" :key="s.id" class="proposal-card">
-          <span class="proposal-status">{{ statusLabel[s.status] }}</span>
-          <h2>{{ s.data.name }} {{ s.data.branch }}</h2>
-          <p>{{ s.data.district }}, {{ s.data.regency }}</p>
-          <button class="button secondary" :disabled="busy" @click="select(s)">
-            Tinjau usulan
-          </button>
-        </article>
-        <Pagination :page="page" :total="data.total" :busy="busy" @change="load" />
-      </div>
-      <article v-if="selected" class="submission-panel review-detail">
-        <h2>{{ selected.data.name }} {{ selected.data.branch }}</h2>
-        <p>{{ selected.data.description }}</p>
-        <dl>
-          <dt>Alamat</dt>
-          <dd>
-            {{ selected.data.address }}, {{ selected.data.village }}, {{ selected.data.district }},
-            {{ selected.data.regency }}
-          </dd>
-          <dt>Koordinat</dt>
-          <dd>{{ selected.data.latitude }}, {{ selected.data.longitude }}</dd>
-          <dt>Status operasional</dt>
-          <dd>{{ selected.data.operating_status }}</dd>
-          <dt>Hubungan pengusul</dt>
-          <dd>{{ selected.data.relationship }}</dd>
-          <dt>Catatan pengusul</dt>
-          <dd>{{ selected.data.notes || 'Tidak ada' }}</dd>
-        </dl>
-        <div class="review-links">
-          <a :href="safeUrl(selected.data.maps_url)" target="_blank" rel="noopener noreferrer"
-            >Buka profil Google Maps</a
-          ><a
-            :href="`https://www.openstreetmap.org/?mlat=${selected.data.latitude}&mlon=${selected.data.longitude}#map=18/${selected.data.latitude}/${selected.data.longitude}`"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Periksa pin lokasi</a
-          ><a
-            v-if="safeUrl(selected.data.official_url)"
-            :href="safeUrl(selected.data.official_url)"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Situs / akun resmi</a
-          >
-        </div>
-        <div class="proposal-photos">
-          <figure v-for="(url, i) in photos" :key="url">
-            <img :src="url" :alt="i ? 'Foto area kedai' : 'Foto tampak depan'" />
-            <figcaption>{{ i ? 'Area kedai' : 'Tampak depan' }}</figcaption>
-          </figure>
-        </div>
-        <button
-          v-if="selected.front_path"
-          class="text-button"
-          :disabled="busy"
-          @click="select(selected)"
+    <Notice :message="error" error /><Notice :message="message" />
+    <div class="admin-management-note">
+      <ShieldCheck :size="19" />
+      <p>
+        Kenali kedainya sebelum memberi lampu hijau.<span>
+          Periksa cabang, alamat, pin DIY, foto, dan duplikat.</span
         >
-          Muat ulang foto (tautan berlaku 10 menit)
-        </button>
-        <h3>Kandidat yang mungkin sama</h3>
-        <p v-if="!similar.length">
-          Tidak ada kandidat dari pencarian otomatis. Tetap periksa katalog dan profil sumber.
+      </p>
+    </div>
+    <div class="admin-list-toolbar">
+      <span class="admin-filter-caption"><Inbox :size="17" />Antrean usulan</span
+      ><label class="admin-status-filter"
+        ><span class="sr-only">Status usulan</span
+        ><select v-model="status" :disabled="busy" @change="changeStatus">
+          <option value="">Semua status</option>
+          <option v-for="(label, key) in statusLabel" :key="key" :value="key">{{ label }}</option>
+        </select></label
+      >
+    </div>
+    <div class="admin-review-layout">
+      <ProposalQueue
+        :items="data.items"
+        :total="data.total"
+        :page="page"
+        :selected-id="selected?.id"
+        :loading="loading"
+        :busy="busy"
+        @select="select"
+        @page="load"
+      />
+      <ProposalReview
+        v-if="selected"
+        ref="reviewPanel"
+        v-model:feedback="feedback"
+        v-model:slug="slug"
+        v-model:checked-location="checkedLocation"
+        v-model:checked-photos="checkedPhotos"
+        v-model:checked-duplicate="checkedDuplicate"
+        :selected="selected"
+        :photos="photos"
+        :similar="similar"
+        :busy="busy"
+        :loading-photos="loadingPhotos"
+        @close="closeReview"
+        @reload="select(selected)"
+        @review="review"
+      />
+      <aside v-else class="admin-panel admin-review-welcome">
+        <span class="admin-list-tag">Satu per satu, biar teliti.</span
+        ><img
+          src="/montsky/think.png"
+          width="150"
+          height="190"
+          alt="MontSky siap membantu meninjau kedai"
+        />
+        <h2>Kenalan dengan calon kedai baru.</h2>
+        <p>
+          Pilih usulan di antrean untuk melihat detail dan bukti foto. Keputusanmu akan diterima
+          oleh pengusul.
         </p>
-        <ul>
-          <li v-for="c in similar" :key="c.id">
-            <RouterLink :to="`/cafes/${c.slug}`" target="_blank"
-              >{{ c.name }} · {{ c.district }}</RouterLink
-            >
-            <p>{{ c.address }}</p>
-          </li>
-        </ul>
-        <template v-if="selected.status === 'pending'">
-          <label
-            >Slug kedai<input
-              v-model="slug"
-              minlength="3"
-              maxlength="180"
-              pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          /></label>
-          <label class="checkbox-label"
-            ><input v-model="checkedLocation" type="checkbox" /> Saya memeriksa kedai sudah buka,
-            cabang benar, serta alamat dan pin berada di DIY.</label
-          >
-          <label class="checkbox-label"
-            ><input v-model="checkedPhotos" type="checkbox" /> Kedua foto cocok dengan kedai;
-            persetujuan hak foto sudah ditinjau.</label
-          >
-          <label class="checkbox-label"
-            ><input v-model="checkedDuplicate" type="checkbox" /> Saya memeriksa kandidat duplikat
-            dan katalog.</label
-          >
-          <button
-            class="button"
-            :disabled="
-              busy ||
-              photos.length !== 2 ||
-              !checkedLocation ||
-              !checkedPhotos ||
-              !checkedDuplicate ||
-              selected.data.operating_status !== 'open'
-            "
-            @click="review('approve')"
-          >
-            Setujui & publikasikan
-          </button>
-          <label
-            >Alasan / instruksi perbaikan<textarea
-              v-model.trim="feedback"
-              maxlength="2000"
-              placeholder="Minimal 10 karakter untuk penolakan atau permintaan perbaikan"
-            />
-          </label>
-          <div class="review-links">
-            <button class="button secondary" :disabled="busy" @click="review('request_changes')">
-              Minta perbaikan</button
-            ><button class="button secondary" :disabled="busy" @click="review('reject')">
-              Tolak usulan
-            </button>
-          </div>
-        </template>
-        <p v-else>{{ selected.feedback }}</p>
-      </article>
+        <ol>
+          <li>Pastikan lokasi dan cabangnya benar.</li>
+          <li>Cocokkan kedua foto dengan kedai.</li>
+          <li>Periksa duplikat sebelum menyetujui.</li>
+        </ol>
+      </aside>
     </div>
   </section>
 </template>

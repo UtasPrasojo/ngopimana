@@ -107,7 +107,7 @@ async function transport(
     else if (url.pathname.endsWith('list_submissions'))
       response = { items: present ? [proposal()] : [], total: present ? 1 : 0 }
     else if (url.pathname.endsWith('submission_duplicates')) response = []
-    else if (url.pathname.includes('/storage/v1/object/sign/'))
+    else if (req.method() === 'POST' && url.pathname.includes('/storage/v1/object/sign/'))
       response = { signedURL: '/object/sign/cafe-submissions/photo?token=test' }
     else if (url.pathname.includes('/object/sign/cafe-submissions/photo')) {
       await route.fulfill({
@@ -190,14 +190,44 @@ test('returned proposals reopen with feedback and missing CAPTCHA fails closed',
 })
 test('admin checks evidence before approving and ordinary members cannot enter review', async ({
   page,
-}) => {
+}, testInfo) => {
   const api = await transport(page, { admin: true })
   await page.goto('/admin/submissions')
+  await expect(page.getByRole('heading', { name: 'Daftar usulan' })).toBeVisible()
+  await page.screenshot({
+    path: `artifacts/admin-submissions-queue-${testInfo.project.name}.png`,
+    fullPage: true,
+  })
   await page.getByRole('button', { name: 'Tinjau usulan' }).click()
   await expect(page.getByRole('button', { name: 'Setujui & publikasikan' })).toBeDisabled()
   await page.getByLabel('Saya memeriksa kedai sudah buka').check()
   await page.getByLabel('Kedua foto cocok').check()
   await page.getByLabel('Saya memeriksa kandidat duplikat').check()
+  await expect(page.locator('.proposal-photos img')).toHaveCount(2)
+  await expect
+    .poll(() =>
+      page
+        .locator('.proposal-photos img')
+        .evaluateAll((images) =>
+          images.every(
+            (image) =>
+              image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+          ),
+        ),
+    )
+    .toBe(true)
+  const viewport = page.viewportSize()!
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+  await page.setViewportSize(viewport)
+  await page.screenshot({
+    path: `artifacts/admin-submissions-review-${testInfo.project.name}.png`,
+    fullPage: true,
+  })
   await page.getByRole('button', { name: 'Setujui & publikasikan' }).click()
   await expect(page.getByText('Kedai dipublikasikan dan mulai dari 1.400 Points.')).toBeVisible()
   expect(api.reviewed()).toBe(1)
@@ -232,7 +262,7 @@ test('registration checks matching passwords then requests email confirmation', 
   await page.goto('/login')
   await page.getByRole('button', { name: 'Daftar', exact: true }).click()
   await page.getByLabel('Email', { exact: true }).fill('test@example.invalid')
-  await page.getByLabel('Password', { exact: true }).fill('ExamplePassword12!')
+  await page.getByLabel('Password (min. 12 karakter)', { exact: true }).fill('ExamplePassword12!')
   await page.getByLabel('Konfirmasi password').fill('DifferentPassword12!')
   await page.getByRole('button', { name: 'Buat akun' }).click()
   await expect(page.getByText('Konfirmasi password belum sama.')).toBeVisible()

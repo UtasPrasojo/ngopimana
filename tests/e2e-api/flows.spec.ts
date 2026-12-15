@@ -92,11 +92,24 @@ async function transport(page: Page, options: { failVote?: boolean; failNext?: b
         response = {
           total_cafes: 3,
           active_cafes: 3,
-          total_votes: 1,
-          completed_matches: 1,
+          total_votes: 3,
+          completed_matches: 3,
           voting_accounts: 1,
-          activity: [{ day: '2026-12-01T00:00:00', votes: 1 }],
-          recent: [],
+          activity: [
+            { day: new Date().toISOString().slice(0, 10) + 'T00:00:00', votes: 1 },
+            {
+              day: new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10) + 'T00:00:00',
+              votes: 2,
+            },
+          ],
+          recent: [
+            {
+              id: 'vote-recent',
+              winner: 'Hayati Specialty Coffee',
+              loser: 'Blanco Coffee and Books',
+              created_at: new Date().toISOString(),
+            },
+          ],
         }
       if (rpc === 'admin_cafes') response = { items: cafes, total: cafes.length }
       if (rpc === 'admin_save_cafe') {
@@ -149,21 +162,65 @@ test('failed vote never changes rating or session count', async ({ page }) => {
   ).not.toContainText('1,416')
   expect(state.submissions).toBe(1)
 })
-test('administrator login, analytics, editing and validation', async ({ page }) => {
+test('administrator login, analytics, editing and validation', async ({ page }, testInfo) => {
   const state = await transport(page)
   await page.goto('/admin/login')
   await page.getByLabel('Email').fill('admin@example.com')
   await page.getByLabel('Password', { exact: true }).fill('test-password')
   await page.getByRole('button', { name: 'Masuk dengan email' }).click()
   await expect(page).toHaveURL(/\/admin$/)
-  await expect(page.getByText('Total cafés')).toBeVisible()
+  await expect(page.getByText('Total kedai')).toBeVisible()
   await expect(page.locator('.apexcharts-canvas')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Grafik 30 hari: 3 vote selesai' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'Hayati Specialty Coffee' })).toBeVisible()
+  await page.getByLabel('Periode aktivitas').selectOption('7')
+  await expect(page.getByRole('img', { name: 'Grafik 7 hari: 1 vote selesai' })).toBeVisible()
+  await page.getByRole('button', { name: 'Perbarui' }).click()
+  await expect(page.getByRole('button', { name: 'Perbarui' })).toBeEnabled()
+  await page.getByLabel('Periode aktivitas').selectOption('30')
+  await expect(page.getByRole('img', { name: 'Grafik 30 hari: 3 vote selesai' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
+  const originalViewport = page.viewportSize()!
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(page.getByRole('heading', { name: 'Aktivitas voting' })).toBeVisible()
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+  await page.setViewportSize(originalViewport)
+  await page.screenshot({ path: testInfo.outputPath('admin-dashboard.png'), fullPage: true })
   await page.getByRole('link', { name: 'Manage coffee shops' }).click()
-  await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
-  await page.getByLabel('Name', { exact: true }).fill('Verified café')
-  await page.getByLabel('Active and visible to the public').uncheck()
-  await page.getByRole('button', { name: 'Save café' }).click()
-  await expect(page.getByText('Coffee shop saved.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daftar kedai' })).toBeVisible()
+  await page.screenshot({
+    path: `artifacts/admin-cafes-${testInfo.project.name}.png`,
+    fullPage: true,
+  })
+  await page.getByRole('button', { name: 'Tambah kedai', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Tambah kedai baru' })).toBeVisible()
+  await page.getByRole('button', { name: 'Batal', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Tambah kedai baru' })).toHaveCount(0)
+  await page
+    .getByRole('button', { name: /^Edit / })
+    .first()
+    .click()
+  await page.getByLabel('Nama kedai', { exact: true }).fill('Verified café')
+  await page.getByLabel('Aktif dan tampil di publik').uncheck()
+  for (const width of [320, 768]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+  }
+  await page.setViewportSize(originalViewport)
+  await page.screenshot({
+    path: `artifacts/admin-cafe-editor-${testInfo.project.name}.png`,
+    fullPage: true,
+  })
+  await page.getByRole('button', { name: 'Simpan kedai' }).click()
+  await expect(page.getByText('Kedai berhasil disimpan.')).toBeVisible()
   expect(state.saved).toBe(true)
 })
 
