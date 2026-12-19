@@ -1,0 +1,159 @@
+/* Quiet blue-grey surfaces keep the MontSky palette cohesive without a yellow cast. */
+:root {
+  --color-background: #e8eef1;
+  --page-ground: #e8eef1;
+  --soft-surface: #f5f8fa;
+  background: var(--page-ground);
+}
+body {
+  background: var(--page-ground);
+}
+.montsky-hero {
+  background:
+    radial-gradient(ellipse at 92% 75%, #b5d9e7 0%, transparent 57%),
+    linear-gradient(115deg, #f5f9fc 0%, #eaf2f8 48%, #d4e6f0 100%);
+  border: 1px solid #ffffffa0;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 18px 42px -28px #304d8d55;
+}
+.montsky-stage {
+  background: radial-gradient(ellipse at 55% 45%, #ffffff70, transparent 68%);
+}
+.montsky-stage::before {
+  background: linear-gradient(145deg, #ffffff25, #8bbbd42b);
+  border: 1px solid #ffffff40;
+  box-shadow: 0 0 0 34px #ffffff09;
+  pointer-events: none;
+}
+.montsky-greeting {
+  background: linear-gradient(125deg, #ffffffdc, #e8f2f8dc);
+  border: 1px solid #ffffffc0;
+  box-shadow: 0 6px 18px -12px #304d8d55;
+}
+.site-header .logo,
+.mobile-montsky-brand {
+  color: #edf3f7;
+}
+.site-header nav.public-navigation a.router-link-exact-active:not(.dock-add) {
+  background: #e3edf3;
+  color: #172747;
+}
+.versus,
+.versus span {
+  background: var(--page-ground);
+}
+.versus {
+  box-shadow: 0 0 0 6px var(--page-ground);
+}
+.community-footer .footer-cta-panel {
+  background: #f3f7f9;
+  border-color: #d5e1e9;
+  box-shadow: 0 8px 26px #17274706;
+}
+@media (max-width: 600px) {
+  .versus {
+    box-shadow: 0 0 0 4px var(--page-ground);
+  }
+}
+
+/* Discovery cards: layered light within the existing cyan/indigo palette. */
+.montsky-discovery .discovery-tile {
+  isolation: isolate;
+  height: 100%;
+  border: 1px solid #ffffff65;
+  box-shadow:
+    inset 0 1px 0 #ffffff80,
+    0 12px 28px -18px #233e6666;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.montsky-discovery .tile-cyan {
+  background:
+    radial-gradient(ellipse at 95% 100%, #75b9d2 0%, transparent 58%),
+    radial-gradient(ellipse at 0% 0%, #f0f9fa 0%, transparent 62%),
+    linear-gradient(125deg, #d7edf1, #b5dde8 70%, #a2cbdc);
+  color: #172747;
+}
+.montsky-discovery .tile-blue {
+  background:
+    radial-gradient(ellipse at 105% 110%, #4a8abb 0%, transparent 58%),
+    radial-gradient(ellipse at 90% -30%, #5169ab 0%, transparent 60%),
+    linear-gradient(125deg, #233c70, #304d8d 65%, #3c679a);
+}
+.montsky-discovery .discovery-tile::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  right: -105px;
+  bottom: -155px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 35px #ffffff06,
+    0 0 0 70px #ffffff05;
+  pointer-events: none;
+}
+.montsky-discovery .tile-action {
+  padding: 10px 15px;
+  border-radius: 999px;
+  background: #ffffff55;
+  border: 1px solid #ffffff70;
+  min-height: 44px;
+  font-size: 13px;
+}
+.montsky-discovery .tile-blue .tile-action {
+  background: #152c5540;
+  border-color: #ffffff40;
+  color: #fff;
+}
+.montsky-discovery .discovery-tile img {
+  filter: drop-shadow(0 8px 8px #24416d20);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .montsky-discovery .discovery-tile:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 #ffffff80,
+      0 20px 36px -20px #233e6670;
+  }
+}
+@media (max-width: 600px) {
+  .montsky-discovery .tile-cyan .tile-action {
+    position: relative;
+    z-index: 1;
+  }
+  .montsky-discovery .tile-action {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .montsky-discovery .discovery-tile {
+    transition: none;
+  }
+}
+
+.montsky-hero .montsky-main {
+  filter: drop-shadow(0 12px 12px #304d8d18);
+}
+.montsky-hero .hero-start {
+  background: linear-gradient(120deg, #304d8d, #416aa5);
+  border: 1px solid #557bb3;
+  box-shadow:
+    inset 0 1px 0 #ffffff30,
+    0 8px 18px -12px #233e6680;
+}
+.montsky-hero .hero-start:hover {
+  background: linear-gradient(120deg, #253f78, #365c96);
+}
+@media (max-width: 600px) {
+  .montsky-hero {
+    background:
+      radial-gradient(ellipse at 85% 100%, #b5d9e7, transparent 60%),
+      linear-gradient(165deg, #f5f9fc, #eaf2f8 50%, #d4e6f0);
+  }
+}

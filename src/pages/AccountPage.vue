@@ -20,6 +20,7 @@ const token = ref(''),
   message = ref(''),
   error = ref(''),
   showPassword = ref(false),
+  showConfirmation = ref(false),
   admin = ref(false)
 const captcha = ref<InstanceType<typeof CaptchaGate>>()
 let roleVersion = 0
@@ -41,6 +42,8 @@ watch(
 )
 function switchMode(value: 'login' | 'register') {
   mode.value = value
+  showPassword.value = false
+  showConfirmation.value = false
   password.value = ''
   confirmation.value = ''
   error.value = ''
@@ -204,16 +207,32 @@ async function setPassword() {
           </button>
         </div>
         <template v-if="mode === 'register'">
-          <label for="account-confirmation">Konfirmasi password</label
-          ><input
-            id="account-confirmation"
-            v-model="confirmation"
-            type="password"
-            autocomplete="new-password"
-            minlength="12"
-            maxlength="128"
-            required
-          />
+          <label for="account-confirmation">Konfirmasi password</label>
+          <div class="field-with-icon">
+            <LockKeyhole :size="20" aria-hidden="true" />
+            <input
+              id="account-confirmation"
+              v-model="confirmation"
+              :type="showConfirmation ? 'text' : 'password'"
+              autocomplete="new-password"
+              minlength="12"
+              maxlength="128"
+              required
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              :aria-label="
+                showConfirmation
+                  ? 'Sembunyikan konfirmasi password'
+                  : 'Tampilkan konfirmasi password'
+              "
+              :aria-pressed="showConfirmation"
+              @click="showConfirmation = !showConfirmation"
+            >
+              <EyeOff v-if="showConfirmation" :size="20" /><Eye v-else :size="20" />
+            </button>
+          </div>
           <p class="muted small">Verifikasi email sebelum mengusulkan kedai.</p></template
         >
         <CaptchaGate ref="captcha" @verified="token = $event" />

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { watch, onUnmounted } from 'vue'
+import { imageUrl } from '../services/cafe.service'
 import { MapPin, Coffee } from 'lucide-vue-next'
 import { useListing } from '../composables/useListing'
 import { listCafes } from '../services/cafe.service'
@@ -8,6 +10,29 @@ import Pagination from '../components/common/Pagination.vue'
 import ListingFilters from '../components/cafe/ListingFilters.vue'
 import { rating } from '../utils/formatters'
 const { page, search, district, districts, data, busy, error, load } = useListing(listCafes)
+// Warm only the first row's origins; avoid opening connections to every photo host.
+const connections: HTMLLinkElement[] = []
+watch(
+  () => data.value.items,
+  (items) => {
+    connections.splice(0).forEach((link) => link.remove())
+    const origins = new Set(
+      items
+        .slice(0, 3)
+        .map((cafe) => new URL(imageUrl(cafe.image_path), window.location.origin).origin),
+    )
+    for (const origin of origins) {
+      if (origin === window.location.origin) continue
+      const link = document.createElement('link')
+      link.rel = 'preconnect'
+      link.href = origin
+      document.head.append(link)
+      connections.push(link)
+    }
+  },
+  { flush: 'sync' },
+)
+onUnmounted(() => connections.forEach((link) => link.remove()))
 </script>
 <template>
   <section class="page">
@@ -36,7 +61,7 @@ const { page, search, district, districts, data, busy, error, load } = useListin
         :to="`/cafes/${cafe.slug}`"
         class="cafe-card"
         ><div class="cafe-card-photo">
-          <CafeImage :path="cafe.image_path" :alt="cafe.name" /><span
+          <CafeImage :path="cafe.image_path" :alt="cafe.name" :priority="index < 3" /><span
             v-if="cafe.image_path?.startsWith('illustrations/')"
             class="image-disclaimer"
             >Foto kedai belum tersedia</span
